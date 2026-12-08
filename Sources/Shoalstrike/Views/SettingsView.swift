@@ -1,0 +1,98 @@
+import SwiftUI
+import FleetCore
+
+struct SettingsView: View {
+    @Environment(AppSettings.self) private var settings
+    @State private var confirmReset = false
+
+    var body: some View {
+        @Bindable var settings = settings
+        let t = settings.t
+        Form {
+            Section(t.gameplay) {
+                Picker(t.appearance, selection: $settings.appearance) {
+                    Text(t.appearanceSystem).tag(AppAppearance.system)
+                    Text(t.appearanceLight).tag(AppAppearance.light)
+                    Text(t.appearanceDark).tag(AppAppearance.dark)
+                }
+                .pickerStyle(.segmented)
+                Picker(t.language, selection: $settings.language) {
+                    Text(t.systemLanguage).tag(AppLanguage.system)
+                    Text("Türkçe").tag(AppLanguage.tr)
+                    Text("English").tag(AppLanguage.en)
+                }
+                Picker(t.difficulty, selection: $settings.difficulty) {
+                    ForEach(Difficulty.allCases, id: \.self) { d in
+                        Text(t.difficultyName(d)).tag(d)
+                    }
+                }
+                .pickerStyle(.segmented)
+            }
+            Section(t.audio) {
+                Toggle(t.sound, isOn: $settings.soundOn)
+                Toggle(t.ambience, isOn: $settings.ambienceOn)
+                    .disabled(!settings.soundOn)
+                VolumeRow(category: .combat, value: $settings.combatVolume, title: t.categoryName(.combat), percent: t.percent)
+                VolumeRow(category: .interface, value: $settings.interfaceVolume, title: t.categoryName(.interface), percent: t.percent)
+                VolumeRow(category: .music, value: $settings.musicVolume, title: t.categoryName(.music), percent: t.percent)
+                VolumeRow(category: .ambience, value: $settings.ambienceVolume, title: t.categoryName(.ambience), percent: t.percent)
+                    .disabled(!settings.ambienceOn)
+            }
+
+            Section(t.statistics) {
+                LabeledContent(t.wins, value: "\(settings.wins)")
+                LabeledContent(t.losses, value: "\(settings.losses)")
+                LabeledContent(t.bestAccuracy, value: settings.bestAccuracy > 0 ? t.percent(settings.bestAccuracy) : "–")
+                Button(t.resetStats, role: .destructive) {
+                    confirmReset = true
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: 540)
+        .fixedSize(horizontal: false, vertical: true)
+        .confirmationDialog(t.resetConfirmTitle, isPresented: $confirmReset) {
+            Button(t.reset, role: .destructive) {
+                settings.resetStats()
+            }
+            Button(t.cancel, role: .cancel) {}
+        } message: {
+            Text(t.resetConfirmMessage)
+        }
+        .navigationTitle(t.settings)
+    }
+}
+
+private struct VolumeRow: View {
+    let category: SoundCategory
+    @Binding var value: Double
+    let title: String
+    let percent: (Int) -> String
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        LabeledContent {
+            HStack(spacing: 10) {
+                Image(systemName: "speaker.fill")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+                Slider(value: $value, in: 0...1, onEditingChanged: { editing in
+                    if !editing, let sound = category.preview {
+                        SoundPlayer.shared.play(sound, volume: 0.9)
+                    }
+                })
+                .frame(width: 170)
+                Image(systemName: "speaker.wave.3.fill")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+                Text(percent(Int((value * 100).rounded())))
+                    .font(.system(size: 12, weight: .medium).monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .frame(width: 40, alignment: .trailing)
+            }
+        } label: {
+            Text(title)
+        }
+        .opacity(isEnabled ? 1 : 0.5)
+    }
+}
