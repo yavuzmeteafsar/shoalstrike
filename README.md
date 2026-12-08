@@ -1,63 +1,66 @@
-# Shoalstrike
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/Lockup-dark.svg">
+    <img src="docs/brand/Lockup-light.svg" alt="Shoalstrike" width="560">
+  </picture>
+</p>
 
-![Shoalstrike home screen](docs/screenshots/home.png)
+<p align="center">
+  <b>Naval battle among the shoals.</b><br>
+  A modern take on Battleship, made for the Mac.
+</p>
 
-A native macOS naval battle game built with SwiftUI and SpriteKit. Requires macOS 14 or later; Liquid Glass on macOS 26 and later.
+<p align="center">
+  <a href="https://github.com/yavuzmeteafsar/shoalstrike/releases/latest"><b>⬇ Download for macOS</b></a>
+  &nbsp;·&nbsp; macOS 14 or later &nbsp;·&nbsp; Free and open source
+</p>
 
-## Screenshots
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/battle-sunk-dark.jpg">
+    <img src="docs/screenshots/battle-light.jpg" alt="Shoalstrike battle screen" width="860">
+  </picture>
+</p>
 
-| Fleet placement | Battle |
-| --- | --- |
-| ![Fleet placement](docs/screenshots/placement.png) | ![Battle](docs/screenshots/battle.png) |
+## The game
 
-## Run
+Shoalstrike is the classic game of hidden fleets with a twist: every match is played on a different sea. Islands and rocks are scattered across both boards, so no two games feel the same and the usual hunting patterns stop working. Plan around the coastline, read the gaps, and sink the enemy fleet before it finds yours.
 
-```bash
-swift run
-```
+Every hit earns you another shot, so a good streak can turn a match in seconds. When a ship goes down, the water around it is revealed, since ships are never allowed to touch.
 
-## Test
+## How to play
 
-```bash
-swift test
-```
-
-## Build the app
-
-```bash
-./scripts/build-app.sh
-```
-
-The signed app is written to `dist/`. Set `SIGN_ID` to a Developer ID identity to sign for distribution.
-
-## Layout
-
-- `Sources/FleetCore` — game rules, map generation and the bot, no UI dependencies
-- `Sources/Shoalstrike` — the app: SwiftUI interface and SpriteKit boards
-- `Resources` — sprites and sounds copied into the app bundle
-- `tools` — asset pipeline scripts
+1. **Pick a difficulty.** Easy is relaxed, Normal hunts methodically, and Hard calculates where your ships are most likely to be.
+2. **Deploy your fleet.** Five ships, from the five-cell Carrier to the two-cell Destroyer. Drag to move, click to rotate, or shuffle for a random layout. Ships can't touch each other or sit on land.
+3. **Open fire.** Click a cell on the enemy board. A miss passes the turn to your opponent; a hit lets you fire again.
+4. **Sink them all.** The first side to sink the whole enemy fleet wins. Your wins, losses and best accuracy are kept between games.
 
 ## Features
 
-- Islands and rocks on every map, ships can't touch each other, a hit earns another shot
-- Three bot difficulties (Easy, Normal, Hard)
-- Drag to move, click to rotate fleet placement
-- Light and dark appearance, English and Turkish
-- Liquid Glass on macOS 26 and later
-- Separate volume levels for battle effects, interface, music and ocean ambience
+- **A new sea every match** with islands and rocks on both boards
+- **Three opponents** with clearly different playing styles
+- **Light and dark appearance**, following the system or chosen in Settings
+- **English and Turkish**, switchable inside the game
+- **Sound you can tune**: separate volume for battle effects, interface sounds, music and ocean ambience
+- **A window that fits any size**, from a small corner of the screen to full screen
+- **Native and lightweight**, built with SwiftUI and SpriteKit, with Liquid Glass on macOS 26
 
-## Assets
+## Screenshots
 
-Everything the game needs is already in `Resources`, processed and ready to build: ship sprites, effects, tiles, sounds, the display font, brand files and the app icon. You don't need to download anything to run the game.
+| | |
+| --- | --- |
+| ![Home screen](docs/screenshots/home-light.jpg) | ![Home screen in dark appearance](docs/screenshots/home-dark.jpg) |
+| ![Deploying the fleet](docs/screenshots/placement-light.jpg) | ![Deploying the fleet in dark appearance](docs/screenshots/placement-dark.jpg) |
+| ![A hit on the enemy fleet](docs/screenshots/battle-hit-dark.jpg) | ![The enemy carrier sunk](docs/screenshots/battle-sunk-dark.jpg) |
 
-The original asset packs are only needed if you want to regenerate the processed files (for example, change ship lengths with `tools/compose_ships.py`). They're free and CC0 licensed:
+<p align="center">
+  <img src="docs/screenshots/settings-light.jpg" alt="Settings window" width="360">
+</p>
 
-- [Pirate Pack](https://kenney.nl/assets/pirate-pack), [Interface Sounds](https://kenney.nl/assets/interface-sounds) and [Music Jingles](https://kenney.nl/assets/music-jingles) by Kenney
-- [Battle at Sea](https://opengameart.org/content/battle-at-sea) by Thimras
-- [Beach Ocean Waves](https://opengameart.org/content/beach-ocean-waves) by jasinski
+## Credits
 
-Put the unpacked Pirate Pack under `assets-raw/pirate` before running the ship script. The `assets-raw` folder is ignored by git.
+Art and sound come from free CC0 packs by Kenney, Thimras and jasinski; the display typeface is Black Ops One. See [CREDITS.md](CREDITS.md) for the full list.
 
 ## License
 
-Code is licensed under the GNU General Public License v3.0. Third-party assets keep their own licenses; see `CREDITS.md`.
+Shoalstrike is free software under the [GNU General Public License v3.0](LICENSE). Third-party assets keep their own licenses.

@@ -3,7 +3,7 @@ set -euo pipefail
 
 APP_NAME="${APP_NAME:-Shoalstrike}"
 BUNDLE_ID="${BUNDLE_ID:-com.yavuzmeteafsar.shoalstrike}"
-VERSION="${VERSION:-0.1.0}"
+VERSION="${VERSION:-1.0.0}"
 SIGN_ID="${SIGN_ID:--}"
 ARCH_FLAGS="${ARCH_FLAGS:---arch arm64}"
 
