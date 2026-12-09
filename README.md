@@ -54,6 +54,10 @@ Every hit earns you another shot, so a good streak can turn a match in seconds. 
 | ![A hit on the enemy fleet](docs/screenshots/battle-hit-dark.jpg) | ![The enemy carrier sunk](docs/screenshots/battle-sunk-dark.jpg) |
 
 <p align="center">
+  <img src="docs/screenshots/victory-light.jpg" alt="Victory screen with match statistics" width="860">
+</p>
+
+<p align="center">
   <img src="docs/screenshots/settings-light.jpg" alt="Settings window" width="360">
 </p>
 
