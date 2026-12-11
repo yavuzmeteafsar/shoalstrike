@@ -1,5 +1,7 @@
 import SwiftUI
+#if canImport(FleetCore)
 import FleetCore
+#endif
 
 struct PlacementPanel: View {
     let side: CGFloat
@@ -38,14 +40,16 @@ struct PlacementPanel: View {
 
                 Divider().overlay(p.border)
 
-                VStack(alignment: .leading, spacing: (compact ? 8 : 11) * k) {
-                    RuleRow(symbol: "arrow.up.and.down.and.arrow.left.and.right", text: t.ruleDrag, scale: k)
-                    RuleRow(symbol: "arrow.triangle.2.circlepath", text: t.ruleRotate, scale: k)
-                    RuleRow(symbol: "square.dashed", text: t.ruleNoTouch, scale: k)
-                    RuleRow(symbol: "scope", text: t.ruleExtraShot, scale: k)
+                if side >= 250 {
+                    VStack(alignment: .leading, spacing: (compact ? 8 : 11) * k) {
+                        RuleRow(symbol: "arrow.up.and.down.and.arrow.left.and.right", text: t.ruleDrag, scale: k)
+                        RuleRow(symbol: "arrow.triangle.2.circlepath", text: t.ruleRotate, scale: k)
+                        RuleRow(symbol: "square.dashed", text: t.ruleNoTouch, scale: k)
+                        RuleRow(symbol: "scope", text: t.ruleExtraShot, scale: k)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16 * k)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(16 * k)
 
                 Spacer(minLength: 0)
 

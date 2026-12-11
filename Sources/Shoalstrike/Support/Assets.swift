@@ -1,14 +1,25 @@
-import AppKit
 import SpriteKit
 import AVFoundation
 import CoreText
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
+#if canImport(FleetCore)
 import FleetCore
+#endif
 
 enum Assets {
     static let root: URL = {
-        if let resources = Bundle.main.resourceURL,
-           FileManager.default.fileExists(atPath: resources.appendingPathComponent("Sprites").path) {
-            return resources
+        if let resources = Bundle.main.resourceURL {
+            if FileManager.default.fileExists(atPath: resources.appendingPathComponent("Sprites").path) {
+                return resources
+            }
+            let nested = resources.appendingPathComponent("GameAssets")
+            if FileManager.default.fileExists(atPath: nested.appendingPathComponent("Sprites").path) {
+                return nested
+            }
         }
         return URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
@@ -19,7 +30,7 @@ enum Assets {
     }()
 
     private static var textures: [String: SKTexture] = [:]
-    private static var images: [String: NSImage] = [:]
+    private static var images: [String: PlatformImage] = [:]
 
     static func texture(_ path: String) -> SKTexture {
         if let cached = textures[path] { return cached }
@@ -38,20 +49,25 @@ enum Assets {
         texture(String(format: "Tiles/tile_%02d", index))
     }
 
-    static func image(_ spritePath: String) -> NSImage? {
+    static func image(_ spritePath: String) -> PlatformImage? {
         let key = "sprite:" + spritePath
         if let cached = images[key] { return cached }
         let url = root.appendingPathComponent("Sprites").appendingPathComponent(spritePath + ".png")
+        #if os(macOS)
         guard let image = NSImage(contentsOf: url) else { return nil }
+        #else
+        guard let image = UIImage(contentsOfFile: url.path) else { return nil }
+        #endif
         images[key] = image
         return image
     }
 
-    static func shipImage(_ kind: ShipKind, state: Int) -> NSImage {
+    static func shipImage(_ kind: ShipKind, state: Int) -> PlatformImage {
         let key = "ship-h:\(kind.rawValue):\(state)"
         if let cached = images[key] { return cached }
-        guard let source = image(ShipArt.name(for: kind, state: state)) else { return NSImage() }
+        guard let source = image(ShipArt.name(for: kind, state: state)) else { return PlatformImage() }
         let size = source.size
+        #if os(macOS)
         let rotated = NSImage(size: NSSize(width: size.height, height: size.width), flipped: false) { rect in
             let transform = NSAffineTransform()
             transform.translateX(by: rect.width, yBy: 0)
@@ -60,27 +76,65 @@ enum Assets {
             source.draw(in: NSRect(origin: .zero, size: size))
             return true
         }
+        #else
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = source.scale
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: size.height, height: size.width), format: format)
+        let rotated = renderer.image { context in
+            let cg = context.cgContext
+            cg.translateBy(x: 0, y: size.width)
+            cg.rotate(by: -.pi / 2)
+            source.draw(in: CGRect(origin: .zero, size: size))
+        }
+        #endif
         images[key] = rotated
         return rotated
     }
 
-    static func brand(_ name: String) -> NSImage {
+    static func brand(_ name: String) -> PlatformImage {
         let key = "brand:" + name
         if let cached = images[key] { return cached }
         let url = root.appendingPathComponent("Brand").appendingPathComponent(name + ".pdf")
+        #if os(macOS)
         let image = NSImage(contentsOf: url) ?? NSImage()
+        #else
+        let image = renderPDF(url, targetHeight: 600) ?? UIImage()
+        #endif
         images[key] = image
         return image
     }
+
+    #if os(iOS)
+    private static func renderPDF(_ url: URL, targetHeight: CGFloat) -> UIImage? {
+        guard let document = CGPDFDocument(url as CFURL), let page = document.page(at: 1) else { return nil }
+        let box = page.getBoxRect(.mediaBox)
+        guard box.height > 0 else { return nil }
+        let factor = targetHeight / box.height
+        let size = CGSize(width: box.width * factor, height: box.height * factor)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: size, format: format)
+        return renderer.image { context in
+            let cg = context.cgContext
+            cg.translateBy(x: 0, y: size.height)
+            cg.scaleBy(x: factor, y: -factor)
+            cg.translateBy(x: -box.minX, y: -box.minY)
+            cg.drawPDFPage(page)
+        }
+    }
+    #endif
 
     static func registerFonts() {
         let url = root.appendingPathComponent("Fonts").appendingPathComponent("BlackOpsOne-Regular.ttf")
         CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
     }
 
+    #if os(macOS)
     static var appIcon: NSImage? {
         NSImage(contentsOf: root.appendingPathComponent("AppIcon.icns"))
     }
+    #endif
 
     static func soundURL(_ name: String) -> URL {
         root.appendingPathComponent("Sounds").appendingPathComponent(name + ".m4a")
@@ -142,6 +196,10 @@ final class SoundPlayer {
     }
 
     private init() {
+        #if os(iOS)
+        try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default)
+        try? AVAudioSession.sharedInstance().setActive(true)
+        #endif
         for sound in Sound.allCases {
             let count = [.fire, .hit, .miss, .uiHover].contains(sound) ? 3 : 1
             pools[sound] = (0..<count).compactMap { _ in

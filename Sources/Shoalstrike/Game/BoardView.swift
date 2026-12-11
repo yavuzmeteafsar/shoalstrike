@@ -1,6 +1,8 @@
 import SwiftUI
 import SpriteKit
 
+#if os(macOS)
+
 final class BoardSKView: SKView {
     private var trackingArea: NSTrackingArea?
 
@@ -51,3 +53,32 @@ struct BoardView: NSViewRepresentable {
         nsView.presentScene(nil)
     }
 }
+#else
+final class BoardSKView: SKView {}
+
+struct BoardView: UIViewRepresentable {
+    let scene: BoardScene
+
+    func makeUIView(context: Context) -> BoardSKView {
+        let view = BoardSKView(frame: .zero)
+        view.allowsTransparency = true
+        view.backgroundColor = .clear
+        view.isOpaque = false
+        view.isMultipleTouchEnabled = false
+        view.preferredFramesPerSecond = 60
+        view.ignoresSiblingOrder = true
+        view.presentScene(scene)
+        return view
+    }
+
+    func updateUIView(_ uiView: BoardSKView, context: Context) {
+        if uiView.scene !== scene {
+            uiView.presentScene(scene)
+        }
+    }
+
+    static func dismantleUIView(_ uiView: BoardSKView, coordinator: ()) {
+        uiView.presentScene(nil)
+    }
+}
+#endif

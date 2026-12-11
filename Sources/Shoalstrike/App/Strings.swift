@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(FleetCore)
 import FleetCore
+#endif
 
 enum Lang {
     case tr
@@ -53,7 +55,9 @@ struct Strings {
     var deployTitle: String { s("FİLONU KONUŞLANDIR", "DEPLOY YOUR FLEET") }
     var deploySubtitle: String { s("Gemileri dilediğin gibi diz, hazır olunca başla.", "Arrange your ships, then start when you're ready.") }
     var ruleDrag: String { s("Taşımak için sürükle", "Drag to move") }
-    var ruleRotate: String { s("Döndürmek için tıkla", "Click to rotate") }
+    var ruleRotate: String {
+        Platform.isPad ? s("Döndürmek için dokun", "Tap to rotate") : s("Döndürmek için tıkla", "Click to rotate")
+    }
     var ruleNoTouch: String { s("Gemiler birbirine değemez", "Ships can't touch") }
     var ruleExtraShot: String { s("İsabet ettiren tekrar atar", "A hit earns another shot") }
     var shuffle: String { s("Karıştır", "Shuffle") }
@@ -111,6 +115,7 @@ struct Strings {
     var resetConfirmMessage: String { s("Galibiyet, mağlubiyet ve rekor silinir. Bu işlem geri alınamaz.", "Wins, losses and your record will be erased. This can't be undone.") }
     var reset: String { s("Sıfırla", "Reset") }
     var cancel: String { s("Vazgeç", "Cancel") }
+    var done: String { s("Bitti", "Done") }
     var newGame: String { s("Yeni Oyun", "New Game") }
     var game: String { s("Oyun", "Game") }
     var backToMenu: String { s("Menüye dön", "Back to menu") }

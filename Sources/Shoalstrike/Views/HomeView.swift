@@ -11,14 +11,15 @@ struct HomeView: View {
         let p = Palette.resolve(scheme)
         let t = settings.t
         GeometryReader { geo in
-            let k = min(max(min(geo.size.width / 1240, geo.size.height / 820), 0.85), 1.7)
+            let k = min(max(min(geo.size.width / 1240, geo.size.height / 820), Platform.isPad ? 0.6 : 0.85), 1.7)
+            let tall = geo.size.height > geo.size.width * 1.1
             ZStack {
                 WaveBackground()
 
                 VStack(spacing: 0) {
                     Spacer(minLength: 60 * k)
 
-                    BrandLockup(height: 96 * k)
+                    BrandLockup(height: min(96 * k, (geo.size.width - 48) / 10.2))
                         .shadow(color: p.shadow.opacity(0.4), radius: 22 * k, y: 10 * k)
                         .modifier(Entrance(appeared: appeared, delay: 0.0, reduceMotion: reduceMotion))
 
@@ -28,7 +29,11 @@ struct HomeView: View {
                         .padding(.top, 18 * k)
                         .modifier(Entrance(appeared: appeared, delay: 0.05, reduceMotion: reduceMotion))
 
-                    Spacer(minLength: 36 * k)
+                    if tall {
+                        Color.clear.frame(height: 80 * k)
+                    } else {
+                        Spacer(minLength: 36 * k)
+                    }
 
                     VStack(spacing: 14 * k) {
                         Text(t.difficulty.uppercased(with: Locale(identifier: settings.lang == .tr ? "tr" : "en")))
@@ -77,11 +82,7 @@ struct HomeView: View {
                     HStack(spacing: 10) {
                         Spacer()
                         SoundToggleButton()
-                        SettingsLink {
-                            Image(systemName: "gearshape.fill")
-                        }
-                        .buttonStyle(IconButtonStyle())
-                        .help(t.settings)
+                        SettingsButton()
                     }
                     .padding(.top, 14)
                     .padding(.horizontal, 20)
@@ -121,5 +122,28 @@ struct SoundToggleButton: View {
         }
         .buttonStyle(IconButtonStyle())
         .help(settings.soundOn ? settings.t.soundOn : settings.t.soundOff)
+    }
+}
+
+struct SettingsButton: View {
+    @Environment(AppSettings.self) private var settings
+
+    var body: some View {
+        #if os(macOS)
+        SettingsLink {
+            Image(systemName: "gearshape.fill")
+        }
+        .buttonStyle(IconButtonStyle())
+        .help(settings.t.settings)
+        #else
+        Button {
+            SoundPlayer.shared.play(.uiClick)
+            settings.showingSettings = true
+        } label: {
+            Image(systemName: "gearshape.fill")
+        }
+        .buttonStyle(IconButtonStyle())
+        .accessibilityLabel(settings.t.settings)
+        #endif
     }
 }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(GameController.self) private var game
+    @Environment(AppSettings.self) private var settings
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -28,5 +29,24 @@ struct RootView: View {
         .onChange(of: scheme) { _, newValue in
             game.applyScheme(newValue)
         }
+        #if os(iOS)
+        .sheet(isPresented: Binding(
+            get: { settings.showingSettings },
+            set: { settings.showingSettings = $0 }
+        )) {
+            NavigationStack {
+                SettingsView()
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(settings.t.done) {
+                                settings.showingSettings = false
+                            }
+                        }
+                    }
+            }
+            .environment(settings)
+            .environment(game)
+        }
+        #endif
     }
 }

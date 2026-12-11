@@ -1,5 +1,7 @@
 import SwiftUI
+#if canImport(FleetCore)
 import FleetCore
+#endif
 
 struct SettingsView: View {
     @Environment(AppSettings.self) private var settings
@@ -49,8 +51,10 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
+        #if os(macOS)
         .frame(width: 540)
         .fixedSize(horizontal: false, vertical: true)
+        #endif
         .confirmationDialog(t.resetConfirmTitle, isPresented: $confirmReset) {
             Button(t.reset, role: .destructive) {
                 settings.resetStats()
@@ -81,7 +85,7 @@ private struct VolumeRow: View {
                         SoundPlayer.shared.play(sound, volume: 0.9)
                     }
                 })
-                .frame(width: 170)
+                .frame(width: Platform.isPad ? 200 : 170)
                 Image(systemName: "speaker.wave.3.fill")
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)

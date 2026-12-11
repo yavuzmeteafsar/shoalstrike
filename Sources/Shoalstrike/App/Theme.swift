@@ -1,5 +1,5 @@
 import SwiftUI
-import AppKit
+import SpriteKit
 
 extension Color {
     init(hex: UInt32, alpha: Double = 1) {
@@ -64,7 +64,7 @@ struct Palette {
         scheme == .dark ? .dark : .light
     }
 
-    var nsAccent: NSColor { NSColor(accent) }
+    var skAccent: SKColor { SKColor(accent) }
 }
 
 extension Font {
@@ -78,7 +78,7 @@ struct GlassPanel: ViewModifier {
     var tint: Color? = nil
 
     func body(content: Content) -> some View {
-        if #available(macOS 26.0, *) {
+        if #available(macOS 26.0, iOS 26.0, *) {
             content.glassEffect(tint.map { Glass.regular.tint($0) } ?? Glass.regular, in: .rect(cornerRadius: cornerRadius))
         } else {
             content

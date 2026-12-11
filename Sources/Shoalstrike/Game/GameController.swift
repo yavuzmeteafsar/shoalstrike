@@ -1,7 +1,9 @@
 import SwiftUI
 import SpriteKit
 import Observation
+#if canImport(FleetCore)
 import FleetCore
+#endif
 
 @MainActor
 @Observable
@@ -90,7 +92,7 @@ final class GameController {
             ? SKColor(red: 0.04, green: 0.31, blue: 0.32, alpha: 0.45)
             : SKColor(red: 0.98, green: 0.97, blue: 0.95, alpha: 0.42)
         for scene in [playerScene, enemyScene] {
-            scene.highlightColor = p.nsAccent
+            scene.highlightColor = p.skAccent
             scene.dimColor = dim
         }
         refreshActiveBoards()

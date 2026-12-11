@@ -1,6 +1,10 @@
 import SpriteKit
+#if os(macOS)
 import AppKit
+#endif
+#if canImport(FleetCore)
 import FleetCore
+#endif
 
 final class BoardScene: SKScene {
     enum Role {
@@ -52,6 +56,7 @@ final class BoardScene: SKScene {
         board?.setActive(active, highlight: highlight, color: highlightColor)
     }
 
+#if os(macOS)
     private func coords(for event: NSEvent) -> (raw: Coord, valid: Coord?)? {
         guard let board else { return nil }
         let raw = board.rawCoord(at: event.location(in: board))
@@ -79,6 +84,67 @@ final class BoardScene: SKScene {
     override func mouseUp(with event: NSEvent) {
         controller?.mouseUp(role)
     }
+
+#else
+    private func coords(at location: CGPoint) -> (raw: Coord, valid: Coord?)? {
+        guard let board else { return nil }
+        let raw = board.rawCoord(at: convert(location, to: board))
+        return (raw, board.map.contains(raw) ? raw : nil)
+    }
+
+    private var aimed: Coord?
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = touches.first else { return }
+        let location = touch.location(in: self)
+        guard let c = coords(at: location) else { return }
+        switch role {
+        case .enemy:
+            aimed = c.valid
+            controller?.hover(role, c.valid)
+        case .player:
+            controller?.mouseDown(role, raw: c.raw, valid: c.valid, point: location)
+        }
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = touches.first else { return }
+        let location = touch.location(in: self)
+        guard let c = coords(at: location) else { return }
+        switch role {
+        case .enemy:
+            aimed = c.valid
+            controller?.hover(role, c.valid)
+        case .player:
+            controller?.mouseDragged(role, raw: c.raw, point: location)
+        }
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        switch role {
+        case .enemy:
+            let target = aimed
+            aimed = nil
+            controller?.hover(role, nil)
+            if let target, let touch = touches.first {
+                controller?.mouseDown(role, raw: target, valid: target, point: touch.location(in: self))
+            }
+        case .player:
+            controller?.mouseUp(role)
+        }
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        aimed = nil
+        switch role {
+        case .enemy:
+            controller?.hover(role, nil)
+        case .player:
+            controller?.mouseUp(role)
+        }
+    }
+
+#endif
 
     func animateShot(at c: Coord, completion: @escaping () -> Void) {
         guard let board else {

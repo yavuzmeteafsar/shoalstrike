@@ -1,5 +1,7 @@
 import SwiftUI
+#if canImport(FleetCore)
 import FleetCore
+#endif
 
 struct GameView: View {
     @Environment(GameController.self) private var game
@@ -9,22 +11,29 @@ struct GameView: View {
     var body: some View {
         let t = settings.t
         GeometryReader { geo in
-            let horizontalPadding: CGFloat = 36
-            let gap: CGFloat = 32
-            let topBar: CGFloat = 70
+            let w = geo.size.width
+            let h = geo.size.height
+            let narrow = w < 700
+            let horizontalPadding: CGFloat = narrow ? 16 : 36
+            let gap: CGFloat = narrow ? 18 : 32
+            let topBar: CGFloat = narrow ? 62 : 70
             let header: CGFloat = 78
-            let bottomSpace: CGFloat = 36
-            let byWidth = (geo.size.width - horizontalPadding * 2 - gap) / 2
-            let byHeight = geo.size.height - topBar - header - bottomSpace - 16
-            let side = max(260, min(byWidth, byHeight))
-
-            let scale = min(max(side / 480, 0.9), 1.6)
+            let bottomSpace: CGFloat = narrow ? 20 : 36
+            let rowSide = min((w - horizontalPadding * 2 - gap) / 2, h - topBar - header - bottomSpace - 16)
+            let columnSide = min(w - horizontalPadding * 2, (h - topBar - header * 2 - gap - bottomSpace - 16) / 2)
+            let vertical = Platform.isPad && columnSide > rowSide
+            let side = max(Platform.isPad ? 160 : 260, vertical ? columnSide : rowSide)
+            let scale = min(max(side / 480, Platform.isPad ? 0.6 : 0.9), 1.6)
+            let layout = vertical
+                ? AnyLayout(VStackLayout(spacing: gap))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: gap))
+            let panelEdge: Edge = vertical ? .bottom : .trailing
 
             VStack(spacing: 0) {
-                TopBar()
+                TopBar(compact: w < 640)
                     .frame(height: topBar)
                 Spacer(minLength: 8)
-                HStack(alignment: .top, spacing: gap) {
+                layout {
                     BoardColumn(
                         title: t.you,
                         sunk: game.playerSunk,
@@ -38,7 +47,7 @@ struct GameView: View {
                     ZStack {
                         if game.isPlacement {
                             PlacementPanel(side: side, scale: scale)
-                                .transition(.move(edge: .trailing).combined(with: .opacity))
+                                .transition(.move(edge: panelEdge).combined(with: .opacity))
                         } else {
                             BoardColumn(
                                 title: t.enemy,
@@ -50,22 +59,23 @@ struct GameView: View {
                                 scale: scale,
                                 shake: game.enemyShake
                             )
-                            .transition(.move(edge: .trailing).combined(with: .opacity))
+                            .transition(.move(edge: panelEdge).combined(with: .opacity))
                         }
                     }
                     .frame(width: side)
                 }
                 .padding(.horizontal, horizontalPadding)
-                .overlay(alignment: .top) {
+                .overlay(alignment: vertical ? .center : .top) {
                     if let toast = game.toast {
                         ToastBadge(toast: toast, scale: scale)
-                            .padding(.top, FleetHeader.height(scale) + 14 + 22 * scale)
+                            .padding(.top, vertical ? 0 : FleetHeader.height(scale) + 14 + 22 * scale)
                             .transition(.scale(scale: 0.8).combined(with: .opacity))
                             .id(toast.id)
                     }
                 }
                 .animation(.spring(response: 0.35, dampingFraction: 0.75), value: game.toast?.id)
                 .animation(.spring(response: 0.55, dampingFraction: 0.88), value: game.isPlacement)
+                .animation(.spring(response: 0.5, dampingFraction: 0.86), value: vertical)
                 Spacer(minLength: bottomSpace)
             }
             .frame(maxWidth: .infinity)
@@ -80,41 +90,62 @@ struct GameView: View {
 }
 
 struct TopBar: View {
+    var compact = false
     @Environment(GameController.self) private var game
     @Environment(AppSettings.self) private var settings
 
     var body: some View {
-        let t = settings.t
-        ZStack {
-            HStack(spacing: 10) {
-                Button {
-                    SoundPlayer.shared.play(.back)
-                    game.goHome()
-                } label: {
-                    Label(t.menu, systemImage: "chevron.left")
-                        .labelStyle(.titleAndIcon)
-                        .padding(.horizontal, 8)
+        Group {
+            if compact {
+                HStack(spacing: 10) {
+                    backButton
+                    Spacer(minLength: 4)
+                    TurnPill(compact: true)
+                    Spacer(minLength: 4)
+                    SoundToggleButton()
+                    SettingsButton()
                 }
-                .buttonStyle(IconButtonStyle())
-                BrandSymbol(size: 30)
-                Spacer()
-                SoundToggleButton()
-                SettingsLink {
-                    Image(systemName: "gearshape.fill")
+                .padding(.horizontal, 14)
+            } else {
+                ZStack {
+                    HStack(spacing: 10) {
+                        backButton
+                        BrandSymbol(size: 30)
+                        Spacer()
+                        SoundToggleButton()
+                        SettingsButton()
+                    }
+                    .padding(.leading, Platform.isPad ? 20 : 82)
+                    .padding(.trailing, 20)
+                    TurnPill()
                 }
-                .buttonStyle(IconButtonStyle())
-                .help(t.settings)
             }
-            .padding(.leading, 82)
-            .padding(.trailing, 20)
-            TurnPill()
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 10)
     }
+
+    private var backButton: some View {
+        let t = settings.t
+        return Button {
+            SoundPlayer.shared.play(.back)
+            game.goHome()
+        } label: {
+            if compact {
+                Image(systemName: "chevron.left")
+            } else {
+                Label(t.menu, systemImage: "chevron.left")
+                    .labelStyle(.titleAndIcon)
+                    .padding(.horizontal, 8)
+            }
+        }
+        .buttonStyle(IconButtonStyle())
+        .accessibilityLabel(t.menu)
+    }
 }
 
 struct TurnPill: View {
+    var compact = false
     @Environment(GameController.self) private var game
     @Environment(AppSettings.self) private var settings
     @Environment(\.colorScheme) private var scheme
@@ -130,17 +161,19 @@ struct TurnPill: View {
         }()
         HStack(spacing: 10) {
             Image(systemName: symbol)
-                .font(.system(size: 16, weight: .bold))
+                .font(.system(size: compact ? 14 : 16, weight: .bold))
                 .contentTransition(.symbolEffect(.replace))
                 .symbolEffect(.pulse, isActive: game.isBotTurn)
             Text(text)
-                .font(.display(20))
+                .font(.display(compact ? 16 : 20))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .contentTransition(.opacity)
         }
         .foregroundStyle(color)
-        .padding(.horizontal, 22)
-        .frame(height: 46)
-        .glassPanel(cornerRadius: 23, tint: color.opacity(0.12))
+        .padding(.horizontal, compact ? 14 : 22)
+        .frame(height: compact ? 40 : 46)
+        .glassPanel(cornerRadius: compact ? 20 : 23, tint: color.opacity(0.12))
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: text)
     }
 }
@@ -160,7 +193,7 @@ struct BoardColumn: View {
     var body: some View {
         let p = Palette.resolve(scheme)
         VStack(spacing: 14) {
-            FleetHeader(title: title, sunk: sunk, isEnemy: isEnemy, active: active, scale: scale)
+            FleetHeader(title: title, sunk: sunk, isEnemy: isEnemy, active: active, scale: scale, showsIcons: side >= 300)
             BoardView(scene: scene)
                 .frame(width: side, height: side)
                 .clipShape(RoundedRectangle(cornerRadius: side / 48 * 1.2, style: .continuous))
@@ -180,6 +213,7 @@ struct FleetHeader: View {
     let isEnemy: Bool
     let active: Bool
     var scale: CGFloat = 1
+    var showsIcons = true
 
     static func height(_ scale: CGFloat) -> CGFloat {
         58 * min(scale, 1.3)
@@ -202,11 +236,13 @@ struct FleetHeader: View {
                     .contentTransition(.numericText())
             }
             Spacer(minLength: 8)
-            HStack(spacing: 8 * k) {
-                ForEach(ShipKind.allCases, id: \.self) { kind in
-                    ShipIcon(kind: kind, sunk: sunk.contains(kind), height: 16 * k)
-                        .scaleEffect(sunk.contains(kind) ? 0.92 : 1)
-                        .animation(.spring(response: 0.35, dampingFraction: 0.6), value: sunk.contains(kind))
+            if showsIcons {
+                HStack(spacing: 8 * k) {
+                    ForEach(ShipKind.allCases, id: \.self) { kind in
+                        ShipIcon(kind: kind, sunk: sunk.contains(kind), height: 16 * k)
+                            .scaleEffect(sunk.contains(kind) ? 0.92 : 1)
+                            .animation(.spring(response: 0.35, dampingFraction: 0.6), value: sunk.contains(kind))
+                    }
                 }
             }
         }

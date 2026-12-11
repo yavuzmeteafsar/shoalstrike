@@ -1,5 +1,7 @@
 import SpriteKit
+#if canImport(FleetCore)
 import FleetCore
+#endif
 
 final class BoardNode: SKNode {
     let map: SeaMap

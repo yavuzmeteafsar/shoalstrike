@@ -4,3 +4,5 @@
 dist/
 assets-raw/
 *.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+DerivedData/

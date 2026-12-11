@@ -1,5 +1,7 @@
 import SwiftUI
+#if canImport(FleetCore)
 import FleetCore
+#endif
 
 struct DifficultySelector: View {
     var scale: CGFloat = 1
@@ -82,7 +84,7 @@ struct ShipIcon: View {
     var body: some View {
         let image = Assets.shipImage(kind, state: sunk ? 3 : 0)
         let ratio = image.size.height > 0 ? image.size.width / image.size.height : 4
-        Image(nsImage: image)
+        Image(platform: image)
             .resizable()
             .interpolation(.high)
             .frame(width: height * ratio * 0.86, height: height)
@@ -98,7 +100,7 @@ struct BrandLockup: View {
     var body: some View {
         let image = Assets.brand(scheme == .dark ? "Lockup-dark" : "Lockup-light")
         let ratio = image.size.height > 0 ? image.size.width / image.size.height : 8
-        Image(nsImage: image)
+        Image(platform: image)
             .resizable()
             .interpolation(.high)
             .frame(width: height * ratio, height: height)
@@ -111,7 +113,7 @@ struct BrandSymbol: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        Image(nsImage: Assets.brand(scheme == .dark ? "Symbol-dark" : "Symbol-light"))
+        Image(platform: Assets.brand(scheme == .dark ? "Symbol-dark" : "Symbol-light"))
             .resizable()
             .interpolation(.high)
             .frame(width: size, height: size)

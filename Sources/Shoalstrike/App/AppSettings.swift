@@ -1,7 +1,13 @@
 import Foundation
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 import Observation
+#if canImport(FleetCore)
 import FleetCore
+#endif
 
 enum AppAppearance: String, CaseIterable, Identifiable {
     case system
@@ -10,6 +16,7 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    #if os(macOS)
     var nsAppearance: NSAppearance? {
         switch self {
         case .system: return nil
@@ -17,6 +24,15 @@ enum AppAppearance: String, CaseIterable, Identifiable {
         case .dark: return NSAppearance(named: .darkAqua)
         }
     }
+    #else
+    var interfaceStyle: UIUserInterfaceStyle {
+        switch self {
+        case .system: return .unspecified
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+    #endif
 }
 
 enum AppLanguage: String, CaseIterable, Identifiable {
@@ -85,6 +101,8 @@ final class AppSettings {
         didSet { defaults.set(difficulty.rawValue, forKey: "difficulty") }
     }
 
+    var showingSettings = false
+
     private(set) var wins: Int
     private(set) var losses: Int
     private(set) var bestAccuracy: Int
@@ -115,7 +133,17 @@ final class AppSettings {
     }
 
     func applyAppearance() {
+        #if os(macOS)
         NSApp?.appearance = appearance.nsAppearance
+        #else
+        let style = appearance.interfaceStyle
+        for scene in UIApplication.shared.connectedScenes {
+            guard let windowScene = scene as? UIWindowScene else { continue }
+            for window in windowScene.windows {
+                window.overrideUserInterfaceStyle = style
+            }
+        }
+        #endif
     }
 
     var lang: Lang {
