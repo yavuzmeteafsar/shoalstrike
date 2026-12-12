@@ -1,6 +1,6 @@
 # Trademarks
 
-The source code of Shoalstrike is licensed under the GNU General Public License v3.0 (see [LICENSE](LICENSE)). The license covers the code only; it does not grant any rights to the project's name or brand.
+The source code of Shoalstrike is licensed under the GNU General Public License v3.0 (see [LICENSE](LICENSE)). The name, logo and app icon are reserved by Yavuz Mete Afşar.
 
 "Shoalstrike", the Shoalstrike logo and the app icon are trademarks of Yavuz Mete Afşar. Under Section 7(e) of the GPL-3.0, no rights to use these trade names or trademarks are granted.
 

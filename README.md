@@ -66,7 +66,7 @@ Art and sound come from free CC0 packs by Kenney, Thimras and jasinski; the disp
 
 Shoalstrike is free software under the [GNU General Public License v3.0](LICENSE). Third-party assets keep their own licenses.
 
-The Shoalstrike name, logo and app icon are not covered by the GPL; see [TRADEMARKS.md](TRADEMARKS.md). If you publish a fork, please give it its own name and icon.
+The Shoalstrike name, logo and app icon belong to Yavuz Mete Afşar and are reserved; the GPL does not grant permission to use them. If you publish a fork, give it its own name and icon. See [TRADEMARKS.md](TRADEMARKS.md).
 
 ## Privacy
 
