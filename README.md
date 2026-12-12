@@ -65,3 +65,9 @@ Art and sound come from free CC0 packs by Kenney, Thimras and jasinski; the disp
 ## License
 
 Shoalstrike is free software under the [GNU General Public License v3.0](LICENSE). Third-party assets keep their own licenses.
+
+The Shoalstrike name, logo and app icon are not covered by the GPL; see [TRADEMARKS.md](TRADEMARKS.md). If you publish a fork, please give it its own name and icon.
+
+## Privacy
+
+Shoalstrike collects no data. Settings and statistics stay on your device. Read the full [privacy policy](https://yavuzmeteafsar.github.io/shoalstrike/privacy.html).
