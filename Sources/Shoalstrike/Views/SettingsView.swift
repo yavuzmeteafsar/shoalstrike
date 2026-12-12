@@ -75,28 +75,42 @@ private struct VolumeRow: View {
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
-        LabeledContent {
-            HStack(spacing: 10) {
-                Image(systemName: "speaker.fill")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
-                Slider(value: $value, in: 0...1, onEditingChanged: { editing in
-                    if !editing, let sound = category.preview {
-                        SoundPlayer.shared.play(sound, volume: 0.9)
-                    }
-                })
-                .frame(width: Platform.isPad ? 200 : 170)
-                Image(systemName: "speaker.wave.3.fill")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
-                Text(percent(Int((value * 100).rounded())))
-                    .font(.system(size: 12, weight: .medium).monospacedDigit())
-                    .foregroundStyle(.secondary)
-                    .frame(width: 40, alignment: .trailing)
+        Group {
+            if Platform.isPhone {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(title)
+                    controls
+                }
+            } else {
+                LabeledContent {
+                    controls
+                } label: {
+                    Text(title)
+                }
             }
-        } label: {
-            Text(title)
         }
         .opacity(isEnabled ? 1 : 0.5)
+    }
+
+    private var controls: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "speaker.fill")
+                .font(.system(size: 10))
+                .foregroundStyle(.secondary)
+            Slider(value: $value, in: 0...1, onEditingChanged: { editing in
+                if !editing, let sound = category.preview {
+                    SoundPlayer.shared.play(sound, volume: 0.9)
+                }
+            })
+            .frame(width: Platform.isPhone ? nil : (Platform.isTouch ? 200 : 170))
+            .frame(maxWidth: Platform.isPhone ? .infinity : nil)
+            Image(systemName: "speaker.wave.3.fill")
+                .font(.system(size: 10))
+                .foregroundStyle(.secondary)
+            Text(percent(Int((value * 100).rounded())))
+                .font(.system(size: 12, weight: .medium).monospacedDigit())
+                .foregroundStyle(.secondary)
+                .frame(width: 40, alignment: .trailing)
+        }
     }
 }

@@ -70,9 +70,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		A10000000000000000000601 /* Shoalstrike iPad */ = {
+		A10000000000000000000601 /* Shoalstrike iOS */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A10000000000000000000802 /* Build configuration list for PBXNativeTarget "Shoalstrike iPad" */;
+			buildConfigurationList = A10000000000000000000802 /* Build configuration list for PBXNativeTarget "Shoalstrike iOS" */;
 			buildPhases = (
 				A10000000000000000000401 /* Sources */,
 				A10000000000000000000402 /* Frameworks */,
@@ -88,7 +88,7 @@
 				A10000000000000000000302 /* FleetCore */,
 				A10000000000000000000303 /* iPad */,
 			);
-			name = "Shoalstrike iPad";
+			name = "Shoalstrike iOS";
 			packageProductDependencies = (
 			);
 			productName = Shoalstrike;
@@ -125,7 +125,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A10000000000000000000601 /* Shoalstrike iPad */,
+				A10000000000000000000601 /* Shoalstrike iOS */,
 			);
 		};
 /* End PBXProject section */
@@ -252,6 +252,7 @@
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -266,7 +267,7 @@
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 2;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -286,6 +287,7 @@
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -300,7 +302,7 @@
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 2;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -316,7 +318,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A10000000000000000000802 /* Build configuration list for PBXNativeTarget "Shoalstrike iPad" */ = {
+		A10000000000000000000802 /* Build configuration list for PBXNativeTarget "Shoalstrike iOS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A10000000000000000000903 /* Debug */,

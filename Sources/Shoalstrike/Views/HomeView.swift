@@ -11,7 +11,7 @@ struct HomeView: View {
         let p = Palette.resolve(scheme)
         let t = settings.t
         GeometryReader { geo in
-            let k = min(max(min(geo.size.width / 1240, geo.size.height / 820), Platform.isPad ? 0.6 : 0.85), 1.7)
+            let k = min(max(min(geo.size.width / 1240, geo.size.height / 820), Platform.isPhone ? 0.45 : (Platform.isTouch ? 0.6 : 0.85)), 1.7)
             let tall = geo.size.height > geo.size.width * 1.1
             ZStack {
                 WaveBackground()

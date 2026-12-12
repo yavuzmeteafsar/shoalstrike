@@ -9,76 +9,12 @@ struct GameView: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let t = settings.t
         GeometryReader { geo in
-            let w = geo.size.width
-            let h = geo.size.height
-            let narrow = w < 700
-            let horizontalPadding: CGFloat = narrow ? 16 : 36
-            let gap: CGFloat = narrow ? 18 : 32
-            let topBar: CGFloat = narrow ? 62 : 70
-            let header: CGFloat = 78
-            let bottomSpace: CGFloat = narrow ? 20 : 36
-            let rowSide = min((w - horizontalPadding * 2 - gap) / 2, h - topBar - header - bottomSpace - 16)
-            let columnSide = min(w - horizontalPadding * 2, (h - topBar - header * 2 - gap - bottomSpace - 16) / 2)
-            let vertical = Platform.isPad && columnSide > rowSide
-            let side = max(Platform.isPad ? 160 : 260, vertical ? columnSide : rowSide)
-            let scale = min(max(side / 480, Platform.isPad ? 0.6 : 0.9), 1.6)
-            let layout = vertical
-                ? AnyLayout(VStackLayout(spacing: gap))
-                : AnyLayout(HStackLayout(alignment: .top, spacing: gap))
-            let panelEdge: Edge = vertical ? .bottom : .trailing
-
-            VStack(spacing: 0) {
-                TopBar(compact: w < 640)
-                    .frame(height: topBar)
-                Spacer(minLength: 8)
-                layout {
-                    BoardColumn(
-                        title: t.you,
-                        sunk: game.playerSunk,
-                        isEnemy: false,
-                        active: game.isPlacement || game.isBotTurn,
-                        scene: game.playerScene,
-                        side: side,
-                        scale: scale,
-                        shake: game.playerShake
-                    )
-                    ZStack {
-                        if game.isPlacement {
-                            PlacementPanel(side: side, scale: scale)
-                                .transition(.move(edge: panelEdge).combined(with: .opacity))
-                        } else {
-                            BoardColumn(
-                                title: t.enemy,
-                                sunk: game.enemySunk,
-                                isEnemy: true,
-                                active: game.isPlayerTurn,
-                                scene: game.enemyScene,
-                                side: side,
-                                scale: scale,
-                                shake: game.enemyShake
-                            )
-                            .transition(.move(edge: panelEdge).combined(with: .opacity))
-                        }
-                    }
-                    .frame(width: side)
-                }
-                .padding(.horizontal, horizontalPadding)
-                .overlay(alignment: vertical ? .center : .top) {
-                    if let toast = game.toast {
-                        ToastBadge(toast: toast, scale: scale)
-                            .padding(.top, vertical ? 0 : FleetHeader.height(scale) + 14 + 22 * scale)
-                            .transition(.scale(scale: 0.8).combined(with: .opacity))
-                            .id(toast.id)
-                    }
-                }
-                .animation(.spring(response: 0.35, dampingFraction: 0.75), value: game.toast?.id)
-                .animation(.spring(response: 0.55, dampingFraction: 0.88), value: game.isPlacement)
-                .animation(.spring(response: 0.5, dampingFraction: 0.86), value: vertical)
-                Spacer(minLength: bottomSpace)
+            if Platform.isPhone && geo.size.height > geo.size.width {
+                SingleBoardGame(size: geo.size)
+            } else {
+                splitLayout(geo)
             }
-            .frame(maxWidth: .infinity)
         }
         .overlay {
             if let result = game.result {
@@ -86,6 +22,79 @@ struct GameView: View {
                     .transition(.opacity)
             }
         }
+    }
+
+    @ViewBuilder
+    private func splitLayout(_ geo: GeometryProxy) -> some View {
+        let t = settings.t
+        let w = geo.size.width
+        let h = geo.size.height
+        let narrow = w < 700 || h < 500
+        let horizontalPadding: CGFloat = narrow ? 16 : 36
+        let gap: CGFloat = narrow ? 18 : 32
+        let topBar: CGFloat = narrow ? 62 : 70
+        let header: CGFloat = 78
+        let bottomSpace: CGFloat = narrow ? 20 : 36
+        let rowSide = min((w - horizontalPadding * 2 - gap) / 2, h - topBar - header - bottomSpace - 16)
+        let columnSide = min(w - horizontalPadding * 2, (h - topBar - header * 2 - gap - bottomSpace - 16) / 2)
+        let vertical = Platform.isTouch && columnSide > rowSide
+        let side = max(Platform.isTouch ? 160 : 260, vertical ? columnSide : rowSide)
+        let scale = min(max(side / 480, Platform.isTouch ? 0.6 : 0.9), 1.6)
+        let layout = vertical
+            ? AnyLayout(VStackLayout(spacing: gap))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: gap))
+        let panelEdge: Edge = vertical ? .bottom : .trailing
+
+        VStack(spacing: 0) {
+            TopBar(compact: w < 640)
+                .frame(height: topBar)
+            Spacer(minLength: 8)
+            layout {
+                BoardColumn(
+                    title: t.you,
+                    sunk: game.playerSunk,
+                    isEnemy: false,
+                    active: game.isPlacement || game.isBotTurn,
+                    scene: game.playerScene,
+                    side: side,
+                    scale: scale,
+                    shake: game.playerShake
+                )
+                ZStack {
+                    if game.isPlacement {
+                        PlacementPanel(side: side, scale: scale)
+                            .transition(.move(edge: panelEdge).combined(with: .opacity))
+                    } else {
+                        BoardColumn(
+                            title: t.enemy,
+                            sunk: game.enemySunk,
+                            isEnemy: true,
+                            active: game.isPlayerTurn,
+                            scene: game.enemyScene,
+                            side: side,
+                            scale: scale,
+                            shake: game.enemyShake
+                        )
+                        .transition(.move(edge: panelEdge).combined(with: .opacity))
+                    }
+                }
+                .frame(width: side)
+            }
+            .padding(.horizontal, horizontalPadding)
+            .overlay(alignment: vertical ? .center : .top) {
+                if let toast = game.toast {
+                    ToastBadge(toast: toast, scale: scale)
+                        .padding(.top, vertical ? 0 : FleetHeader.height(scale) + 14 + 22 * scale)
+                        .transition(.scale(scale: 0.8).combined(with: .opacity))
+                        .id(toast.id)
+                }
+            }
+            .animation(.spring(response: 0.35, dampingFraction: 0.75), value: game.toast?.id)
+            .animation(.spring(response: 0.55, dampingFraction: 0.88), value: game.isPlacement)
+            .animation(.spring(response: 0.5, dampingFraction: 0.86), value: vertical)
+            Spacer(minLength: bottomSpace)
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -115,7 +124,7 @@ struct TopBar: View {
                         SoundToggleButton()
                         SettingsButton()
                     }
-                    .padding(.leading, Platform.isPad ? 20 : 82)
+                    .padding(.leading, Platform.isTouch ? 20 : 82)
                     .padding(.trailing, 20)
                     TurnPill()
                 }

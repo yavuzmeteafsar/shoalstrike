@@ -56,7 +56,7 @@ struct Strings {
     var deploySubtitle: String { s("Gemileri dilediğin gibi diz, hazır olunca başla.", "Arrange your ships, then start when you're ready.") }
     var ruleDrag: String { s("Taşımak için sürükle", "Drag to move") }
     var ruleRotate: String {
-        Platform.isPad ? s("Döndürmek için dokun", "Tap to rotate") : s("Döndürmek için tıkla", "Click to rotate")
+        Platform.isTouch ? s("Döndürmek için dokun", "Tap to rotate") : s("Döndürmek için tıkla", "Click to rotate")
     }
     var ruleNoTouch: String { s("Gemiler birbirine değemez", "Ships can't touch") }
     var ruleExtraShot: String { s("İsabet ettiren tekrar atar", "A hit earns another shot") }

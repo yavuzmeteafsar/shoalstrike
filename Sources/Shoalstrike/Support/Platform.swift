@@ -22,8 +22,11 @@ extension Image {
 
 enum Platform {
     #if os(macOS)
-    static let isPad = false
+    static let isTouch = false
+    static let isPhone = false
     #else
-    static let isPad = true
+    static let isTouch = true
+    static let isPhone = UIDevice.current.userInterfaceIdiom == .phone
     #endif
+    static let isPad = isTouch && !isPhone
 }
