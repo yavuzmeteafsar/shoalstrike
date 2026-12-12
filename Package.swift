@@ -8,7 +8,8 @@ let package = Package(
         .target(name: "FleetCore"),
         .executableTarget(
             name: "Shoalstrike",
-            dependencies: ["FleetCore"]
+            dependencies: ["FleetCore"],
+            exclude: ["PrivacyInfo.xcprivacy"]
         ),
         .testTarget(
             name: "FleetCoreTests",
