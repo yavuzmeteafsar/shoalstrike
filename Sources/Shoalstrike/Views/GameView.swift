@@ -12,6 +12,8 @@ struct GameView: View {
         GeometryReader { geo in
             if Platform.isPhone && geo.size.height > geo.size.width {
                 SingleBoardGame(size: geo.size)
+            } else if Platform.isPhone {
+                PhoneLandscapeGame(size: geo.size)
             } else {
                 splitLayout(geo)
             }
@@ -173,11 +175,17 @@ struct TurnPill: View {
                 .font(.system(size: compact ? 14 : 16, weight: .bold))
                 .contentTransition(.symbolEffect(.replace))
                 .symbolEffect(.pulse, isActive: game.isBotTurn)
-            Text(text)
-                .font(.display(compact ? 16 : 20))
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .contentTransition(.opacity)
+            ZStack {
+                Text(text)
+                    .font(.display(compact ? 16 : 20))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .id(text)
+                    .transition(.asymmetric(
+                        insertion: .opacity.animation(.easeOut(duration: 0.18).delay(0.1)),
+                        removal: .opacity.animation(.easeIn(duration: 0.1))
+                    ))
+            }
         }
         .foregroundStyle(color)
         .padding(.horizontal, compact ? 14 : 22)
@@ -196,13 +204,19 @@ struct BoardColumn: View {
     let side: CGFloat
     let scale: CGFloat
     let shake: Int
+    var slimHeaderHeight: CGFloat? = nil
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let p = Palette.resolve(scheme)
-        VStack(spacing: 14) {
-            FleetHeader(title: title, sunk: sunk, isEnemy: isEnemy, active: active, scale: scale, showsIcons: side >= 300)
+        VStack(spacing: slimHeaderHeight == nil ? 14 : 8) {
+            if let slimHeaderHeight {
+                SlimFleetHeader(title: title, sunk: sunk, active: active)
+                    .frame(height: slimHeaderHeight)
+            } else {
+                FleetHeader(title: title, sunk: sunk, isEnemy: isEnemy, active: active, scale: scale, showsIcons: side >= 300)
+            }
             BoardView(scene: scene)
                 .frame(width: side, height: side)
                 .clipShape(RoundedRectangle(cornerRadius: side / 48 * 1.2, style: .continuous))
@@ -262,6 +276,40 @@ struct FleetHeader: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(active ? (isEnemy ? p.accent : p.accent).opacity(0.55) : .clear, lineWidth: 2)
         )
+        .animation(.easeInOut(duration: 0.25), value: active)
+        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: remaining)
+    }
+}
+
+struct SlimFleetHeader: View {
+    let title: String
+    let sunk: Set<ShipKind>
+    let active: Bool
+    @Environment(AppSettings.self) private var settings
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let p = Palette.resolve(scheme)
+        let remaining = ShipKind.allCases.count - sunk.count
+        HStack(spacing: 8) {
+            Text(title.uppercased(with: Locale(identifier: settings.lang == .tr ? "tr" : "en")))
+                .font(.display(14))
+                .foregroundStyle(active ? p.ink : p.inkSecondary)
+            Text("\(remaining)")
+                .font(.system(size: 11, weight: .bold).monospacedDigit())
+                .foregroundStyle(active ? p.onAccent : p.inkSecondary)
+                .contentTransition(.numericText())
+                .padding(.horizontal, 6)
+                .frame(height: 18)
+                .background(Capsule().fill(active ? p.accent : p.accentSoft))
+            Spacer(minLength: 6)
+            HStack(spacing: 5) {
+                ForEach(ShipKind.allCases, id: \.self) { kind in
+                    ShipIcon(kind: kind, sunk: sunk.contains(kind), height: 10)
+                }
+            }
+        }
+        .lineLimit(1)
         .animation(.easeInOut(duration: 0.25), value: active)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: remaining)
     }

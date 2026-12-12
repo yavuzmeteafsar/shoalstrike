@@ -37,7 +37,7 @@ struct SingleBoardGame: View {
                         scale: scale,
                         shake: game.enemyShake
                     )
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
+                    .transition(.offset(x: 36).combined(with: .opacity).combined(with: .scale(scale: 0.97)))
                 } else {
                     BoardColumn(
                         title: t.you,
@@ -49,11 +49,10 @@ struct SingleBoardGame: View {
                         scale: scale,
                         shake: game.playerShake
                     )
-                    .transition(.move(edge: .leading).combined(with: .opacity))
+                    .transition(.offset(x: -36).combined(with: .opacity).combined(with: .scale(scale: 0.97)))
                 }
             }
             .frame(width: side)
-            .clipped()
             .overlay(alignment: .center) {
                 if let toast = game.toast {
                     ToastBadge(toast: toast, scale: max(scale, 0.75))
@@ -195,5 +194,123 @@ struct PhonePlacementBar: View {
             }
         }
         .frame(width: width)
+    }
+}
+
+struct PhoneLandscapeGame: View {
+    let size: CGSize
+    @Environment(GameController.self) private var game
+    @Environment(AppSettings.self) private var settings
+
+    var body: some View {
+        let t = settings.t
+        let rail: CGFloat = 52
+        let gap: CGFloat = 14
+        let header: CGFloat = 22
+        let headerGap: CGFloat = 8
+        let verticalPadding: CGFloat = 10
+        let side = max(150, min((size.width - rail - gap * 3) / 2, size.height - header - headerGap - verticalPadding * 2))
+        let scale = min(max(side / 480, 0.6), 1.6)
+
+        HStack(spacing: gap) {
+            LandscapeRail()
+                .frame(width: rail)
+            HStack(alignment: .top, spacing: gap) {
+                BoardColumn(
+                    title: t.you,
+                    sunk: game.playerSunk,
+                    isEnemy: false,
+                    active: game.isPlacement || game.isBotTurn,
+                    scene: game.playerScene,
+                    side: side,
+                    scale: scale,
+                    shake: game.playerShake,
+                    slimHeaderHeight: header
+                )
+                ZStack {
+                    if game.isPlacement {
+                        PlacementPanel(side: side, scale: scale, slimHeaderHeight: header)
+                            .transition(.move(edge: .trailing).combined(with: .opacity))
+                    } else {
+                        BoardColumn(
+                            title: t.enemy,
+                            sunk: game.enemySunk,
+                            isEnemy: true,
+                            active: game.isPlayerTurn,
+                            scene: game.enemyScene,
+                            side: side,
+                            scale: scale,
+                            shake: game.enemyShake,
+                            slimHeaderHeight: header
+                        )
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
+                    }
+                }
+                .frame(width: side)
+            }
+            .overlay(alignment: .top) {
+                if let toast = game.toast {
+                    ToastBadge(toast: toast, scale: max(scale * 0.8, 0.6))
+                        .padding(.top, header + headerGap + 10)
+                        .transition(.scale(scale: 0.8).combined(with: .opacity))
+                        .id(toast.id)
+                }
+            }
+            .animation(.spring(response: 0.35, dampingFraction: 0.75), value: game.toast?.id)
+            .animation(.spring(response: 0.55, dampingFraction: 0.88), value: game.isPlacement)
+        }
+        .padding(.vertical, verticalPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+struct LandscapeRail: View {
+    @Environment(GameController.self) private var game
+    @Environment(AppSettings.self) private var settings
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let p = Palette.resolve(scheme)
+        let (symbol, color): (String, Color) = {
+            if game.isPlacement { return ("square.grid.3x3.fill", p.accent) }
+            if game.result != nil || game.phase == .finished { return ("flag.checkered", p.gold) }
+            if game.isPlayerTurn { return ("scope", p.accent) }
+            return ("eye.fill", p.coral)
+        }()
+        VStack(spacing: 12) {
+            Button {
+                SoundPlayer.shared.play(.back)
+                game.goHome()
+            } label: {
+                Image(systemName: "chevron.left")
+            }
+            .buttonStyle(IconButtonStyle())
+            .accessibilityLabel(settings.t.menu)
+
+            Spacer(minLength: 8)
+
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(color)
+                .contentTransition(.symbolEffect(.replace))
+                .symbolEffect(.pulse, isActive: game.isBotTurn)
+                .frame(width: 46, height: 46)
+                .glassPanel(cornerRadius: 23, tint: color.opacity(0.14))
+                .animation(.spring(response: 0.4, dampingFraction: 0.85), value: symbol)
+                .accessibilityLabel(statusText)
+
+            Spacer(minLength: 8)
+
+            SoundToggleButton()
+            SettingsButton()
+        }
+    }
+
+    private var statusText: String {
+        let t = settings.t
+        if game.isPlacement { return t.statusPlace }
+        if game.result != nil || game.phase == .finished { return t.statusFinished }
+        if game.isPlayerTurn { return t.statusYourTurn }
+        return t.statusEnemyTurn
     }
 }

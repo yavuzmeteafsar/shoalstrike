@@ -6,6 +6,7 @@ import FleetCore
 struct PlacementPanel: View {
     let side: CGFloat
     var scale: CGFloat = 1
+    var slimHeaderHeight: CGFloat? = nil
     @Environment(GameController.self) private var game
     @Environment(AppSettings.self) private var settings
     @Environment(\.colorScheme) private var scheme
@@ -15,19 +16,29 @@ struct PlacementPanel: View {
         let t = settings.t
         let compact = side < 420
         let k = scale
-        VStack(spacing: 14) {
-            Color.clear.frame(height: FleetHeader.height(scale))
-                .overlay(alignment: .leading) {
-                    VStack(alignment: .leading, spacing: 3 * k) {
-                        Text(t.deployTitle)
-                            .font(.display((compact ? 20 : 24) * min(k, 1.3)))
-                            .foregroundStyle(p.ink)
-                        Text(t.deploySubtitle)
-                            .font(.system(size: 13 * min(k, 1.3), weight: .medium))
-                            .foregroundStyle(p.inkSecondary)
-                            .lineLimit(2)
+        VStack(spacing: slimHeaderHeight == nil ? 14 : 8) {
+            if let slimHeaderHeight {
+                Text(t.deployTitle)
+                    .font(.display(14))
+                    .foregroundStyle(p.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(height: slimHeaderHeight)
+            } else {
+                Color.clear.frame(height: FleetHeader.height(scale))
+                    .overlay(alignment: .leading) {
+                        VStack(alignment: .leading, spacing: 3 * k) {
+                            Text(t.deployTitle)
+                                .font(.display((compact ? 20 : 24) * min(k, 1.3)))
+                                .foregroundStyle(p.ink)
+                            Text(t.deploySubtitle)
+                                .font(.system(size: 13 * min(k, 1.3), weight: .medium))
+                                .foregroundStyle(p.inkSecondary)
+                                .lineLimit(2)
+                        }
                     }
-                }
+            }
 
             VStack(spacing: 0) {
                 VStack(spacing: (compact ? 4 : 6) * k) {
