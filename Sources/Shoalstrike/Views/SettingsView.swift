@@ -55,6 +55,9 @@ struct SettingsView: View {
                 Link(destination: AppInfo.privacyURL) {
                     Label(t.privacyPolicy, systemImage: "hand.raised")
                 }
+                Link(destination: AppInfo.supportURL) {
+                    Label(t.support, systemImage: "questionmark.bubble")
+                }
                 DisclosureGroup(t.credits) {
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(AppInfo.credits, id: \.self) { line in
@@ -141,6 +144,7 @@ enum AppInfo {
     }
 
     static let privacyURL = URL(string: "https://yavuzmeteafsar.github.io/shoalstrike/privacy.html")!
+    static let supportURL = URL(string: "https://github.com/yavuzmeteafsar/shoalstrike/issues")!
 
     static let credits = [
         "Pirate Pack, Interface Sounds, Music Jingles · Kenney · CC0",
