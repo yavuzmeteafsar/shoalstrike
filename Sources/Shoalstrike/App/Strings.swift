@@ -116,6 +116,11 @@ struct Strings {
     var reset: String { s("Sıfırla", "Reset") }
     var cancel: String { s("Vazgeç", "Cancel") }
     var done: String { s("Bitti", "Done") }
+    var about: String { s("Hakkında", "About") }
+    var version: String { s("Sürüm", "Version") }
+    var privacyPolicy: String { s("Gizlilik Politikası", "Privacy Policy") }
+    var credits: String { s("Teşekkürler ve Lisanslar", "Credits and Licenses") }
+    var creditsNote: String { s("Shoalstrike'ın kaynak kodu incelenebilir ama tüm hakları saklıdır. Shoalstrike adı ve logosu Yavuz Mete Afşar'a aittir.", "Shoalstrike's source code is available to read, but all rights are reserved. The Shoalstrike name and logo belong to Yavuz Mete Afşar.") }
     var newGame: String { s("Yeni Oyun", "New Game") }
     var game: String { s("Oyun", "Game") }
     var backToMenu: String { s("Menüye dön", "Back to menu") }

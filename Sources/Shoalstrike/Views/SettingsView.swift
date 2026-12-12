@@ -49,6 +49,25 @@ struct SettingsView: View {
                     confirmReset = true
                 }
             }
+
+            Section(t.about) {
+                LabeledContent(t.version, value: AppInfo.version)
+                Link(destination: AppInfo.privacyURL) {
+                    Label(t.privacyPolicy, systemImage: "hand.raised")
+                }
+                DisclosureGroup(t.credits) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(AppInfo.credits, id: \.self) { line in
+                            Text(line)
+                        }
+                        Text(t.creditsNote)
+                            .padding(.top, 4)
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
         }
         .formStyle(.grouped)
         #if os(macOS)
@@ -113,4 +132,20 @@ private struct VolumeRow: View {
                 .frame(width: 40, alignment: .trailing)
         }
     }
+}
+
+enum AppInfo {
+    static var version: String {
+        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        return short ?? "1.0.0"
+    }
+
+    static let privacyURL = URL(string: "https://yavuzmeteafsar.github.io/shoalstrike/privacy.html")!
+
+    static let credits = [
+        "Pirate Pack, Interface Sounds, Music Jingles · Kenney · CC0",
+        "Battle at Sea · Thimras · CC0",
+        "Beach Ocean Waves · jasinski · CC0",
+        "Black Ops One · Sorkin Type · SIL OFL 1.1"
+    ]
 }
