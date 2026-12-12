@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/yavuzmeteafsar/shoalstrike/releases/latest"><b>⬇ Download for macOS</b></a>
-  &nbsp;·&nbsp; macOS 14 or later &nbsp;·&nbsp; Free and open source
+  &nbsp;·&nbsp; macOS 14 or later &nbsp;·&nbsp; Free · Source available
 </p>
 
 <p align="center">
@@ -64,9 +64,9 @@ Art and sound come from free CC0 packs by Kenney, Thimras and jasinski; the disp
 
 ## License
 
-Shoalstrike is free software under the [GNU General Public License v3.0](LICENSE). Third-party assets keep their own licenses.
+Shoalstrike is free to play. Its source code is published so you can read and learn from it, but it is not open source: copying, modifying or redistributing the code requires permission. See [LICENSE](LICENSE) for the full terms. Versions published before December 12, 2026 were released under the GPL-3.0.
 
-The Shoalstrike name, logo and app icon belong to Yavuz Mete Afşar and are reserved; the GPL does not grant permission to use them. If you publish a fork, give it its own name and icon. See [TRADEMARKS.md](TRADEMARKS.md).
+The Shoalstrike name, logo and app icon belong to Yavuz Mete Afşar and are reserved; see [TRADEMARKS.md](TRADEMARKS.md). Third-party assets keep their own licenses, listed in [CREDITS.md](CREDITS.md).
 
 ## Privacy
 

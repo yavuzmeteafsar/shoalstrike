@@ -1,7 +1,7 @@
 # Trademarks
 
-The source code of Shoalstrike is licensed under the GNU General Public License v3.0 (see [LICENSE](LICENSE)). The name, logo and app icon are reserved by Yavuz Mete Afşar.
+"Shoalstrike", the Shoalstrike logo and the app icon are trademarks of Yavuz Mete Afşar. They are reserved and may not be used without permission.
 
-"Shoalstrike", the Shoalstrike logo and the app icon are trademarks of Yavuz Mete Afşar. Under Section 7(e) of the GPL-3.0, no rights to use these trade names or trademarks are granted.
+The source code is published for reading and learning under the terms in [LICENSE](LICENSE). Those terms do not grant any right to use the Shoalstrike name, logo or app icon.
 
-You are welcome to fork, modify and redistribute the code under the terms of the GPL-3.0. If you publish a modified or redistributed version, please give it a different name and icon so players don't confuse it with the original game. Referring to Shoalstrike in a factual way, for example "based on Shoalstrike", is fine.
+Referring to Shoalstrike in a factual way, for example in a review or an article, is fine.
