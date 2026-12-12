@@ -14,6 +14,13 @@ struct GameView: View {
                 SingleBoardGame(size: geo.size)
             } else if Platform.isPhone {
                 PhoneLandscapeGame(size: geo.size)
+            } else if Platform.isPad {
+                switch PadLayout.choose(geo.size) {
+                case .single: SingleBoardGame(size: geo.size)
+                case .landscape: PhoneLandscapeGame(size: geo.size)
+                case .focus: PadFocusGame(size: geo.size)
+                case .split: splitLayout(geo)
+                }
             } else {
                 splitLayout(geo)
             }

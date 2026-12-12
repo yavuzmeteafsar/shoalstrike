@@ -20,6 +20,7 @@ struct SingleBoardGame: View {
         let side = max(160, min(size.width - padding * 2, size.height - topBar - header - controls - 28))
         let scale = min(max(side / 480, 0.6), 1.6)
         let showingEnemy = !game.isPlacement && focus == .enemy
+        let controlWidth = min(size.width - padding * 2, max(side, 360))
 
         VStack(spacing: 0) {
             TopBar(compact: true)
@@ -66,10 +67,10 @@ struct SingleBoardGame: View {
 
             Group {
                 if game.isPlacement {
-                    PhonePlacementBar(width: side)
+                    PhonePlacementBar(width: controlWidth)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else {
-                    BoardSwitcher(focus: $focus, width: side)
+                    BoardSwitcher(focus: $focus, width: controlWidth)
                         .transition(.opacity)
                 }
             }
@@ -180,6 +181,8 @@ struct PhonePlacementBar: View {
                     game.shuffle()
                 } label: {
                     Label(t.shuffle, systemImage: "shuffle")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(SecondaryButtonStyle())
@@ -188,6 +191,8 @@ struct PhonePlacementBar: View {
                     game.ready()
                 } label: {
                     Label(t.ready, systemImage: "checkmark")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(PrimaryButtonStyle())
