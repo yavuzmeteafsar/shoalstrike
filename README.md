@@ -20,10 +20,7 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/battle-sunk-dark.jpg">
-    <img src="docs/screenshots/battle-light.jpg" alt="Shoalstrike battle screen" width="860">
-  </picture>
+  <img src="docs/screenshots/hero.jpg" alt="Shoalstrike on Mac, iPad and iPhone" width="860">
 </p>
 
 ## The game
@@ -35,8 +32,8 @@ Every hit earns you another shot, so a good streak can turn a match in seconds. 
 ## How to play
 
 1. **Pick a difficulty.** Easy is relaxed, Normal hunts methodically, and Hard calculates where your ships are most likely to be.
-2. **Deploy your fleet.** Five ships, from the five-cell Carrier to the two-cell Destroyer. Drag to move, click to rotate, or shuffle for a random layout. Ships can't touch each other or sit on land.
-3. **Open fire.** Click a cell on the enemy board. A miss passes the turn to your opponent; a hit lets you fire again.
+2. **Deploy your fleet.** Five ships, from the five-cell Carrier to the two-cell Destroyer. Drag to move, click or tap to rotate, or shuffle for a random layout. Ships can't touch each other or sit on land.
+3. **Open fire.** Click or tap a cell on the enemy board. A miss passes the turn to your opponent; a hit lets you fire again.
 4. **Sink them all.** The first side to sink the whole enemy fleet wins. Your wins, losses and best accuracy are kept between games.
 
 ## Features
@@ -46,10 +43,12 @@ Every hit earns you another shot, so a good streak can turn a match in seconds. 
 - **Light and dark appearance**, following the system or chosen in Settings
 - **English and Turkish**, switchable inside the game
 - **Sound you can tune**: separate volume for battle effects, interface sounds, music and ocean ambience
-- **A window that fits any size**, from a small corner of the screen to full screen
+- **One game, every screen**: resizable windows on Mac and iPad; on iPhone, one board in portrait and both side by side in landscape
 - **Native and lightweight**, built with SwiftUI and SpriteKit, with Liquid Glass on macOS 26
 
 ## Screenshots
+
+### Mac
 
 | | |
 | --- | --- |
@@ -60,6 +59,23 @@ Every hit earns you another shot, so a good streak can turn a match in seconds. 
 
 <p align="center">
   <img src="docs/screenshots/settings-light.jpg" alt="Settings window" width="360">
+</p>
+
+### iPad
+
+<p align="center">
+  <img src="docs/screenshots/ipad-home.jpg" alt="Home screen on iPad" width="280">
+  <img src="docs/screenshots/ipad-battle.jpg" alt="Battle on iPad" width="280">
+  <img src="docs/screenshots/ipad-dark.jpg" alt="Battle on iPad in dark appearance" width="280">
+</p>
+
+### iPhone
+
+<p align="center">
+  <img src="docs/screenshots/iphone-home.jpg" alt="Home screen on iPhone" width="200">
+  <img src="docs/screenshots/iphone-placement.jpg" alt="Deploying the fleet on iPhone" width="200">
+  <img src="docs/screenshots/iphone-battle.jpg" alt="Battle on iPhone" width="200">
+  <img src="docs/screenshots/iphone-victory.jpg" alt="Victory screen on iPhone" width="200">
 </p>
 
 ## Credits
