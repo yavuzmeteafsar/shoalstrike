@@ -16,7 +16,7 @@
 
 <p align="center">
   iPhone, iPad and Mac &nbsp;·&nbsp; Free, no ads &nbsp;·&nbsp; Source available<br>
-  <sub>Prefer a direct download on the Mac? <a href="https://github.com/yavuzmeteafsar/shoalstrike/releases/latest">Get the notarized DMG</a> (macOS 14 or later).</sub>
+  <sub>Prefer a direct download on the Mac? <a href="https://github.com/yavuzmeteafsar/shoalstrike/releases/latest">Get the notarized DMG</a> (macOS 14 or later).<br>Requires iOS 17, iPadOS 17 or macOS 14 and later.</sub>
 </p>
 
 <p align="center">
@@ -44,7 +44,7 @@ Every hit earns you another shot, so a good streak can turn a match in seconds. 
 - **English and Turkish**, switchable inside the game
 - **Sound you can tune**: separate volume for battle effects, interface sounds, music and ocean ambience
 - **One game, every screen**: resizable windows on Mac and iPad; on iPhone, one board in portrait and both side by side in landscape
-- **Native and lightweight**, built with SwiftUI and SpriteKit, with Liquid Glass on macOS 26
+- **Native and lightweight**, built with SwiftUI and SpriteKit, with Liquid Glass on macOS 26 and iOS 26
 
 ## Screenshots
 
@@ -84,9 +84,25 @@ Art and sound come from free CC0 packs by Kenney, Thimras and jasinski; the disp
 
 ## License
 
-Shoalstrike is free to play. Its source code is published so you can read and learn from it, but it is not open source: copying, modifying or redistributing the code requires permission. See [LICENSE](LICENSE) for the full terms. Versions published before December 12, 2026 were released under the GPL-3.0.
+Shoalstrike is **source available, not open source**. The code is public so that you can read it, and nothing more.
 
-The Shoalstrike name, logo and app icon belong to Yavuz Mete Afşar and are reserved; see [TRADEMARKS.md](TRADEMARKS.md). Third-party assets keep their own licenses, listed in [CREDITS.md](CREDITS.md).
+You can:
+
+- read the code on GitHub
+- download or clone a copy, only to read it
+- fork the repository on GitHub, as GitHub's Terms of Service allow
+
+You can't, without written permission:
+
+- run, install or build the code from source, including building the Mac, iPhone or iPad app in Xcode
+- change the code, or copy any part of it into another project
+- publish, share, sell or upload the code or any build of it to an app store or download site
+
+To play Shoalstrike, install it from the [App Store](https://apps.apple.com/app/id6846792623) or download the notarized Mac app from [GitHub Releases](https://github.com/yavuzmeteafsar/shoalstrike/releases/latest). To ask for permission, [open an issue](https://github.com/yavuzmeteafsar/shoalstrike/issues).
+
+Versions published before December 12, 2026 were released under the GNU General Public License v3.0, and copies obtained under that license remain under it.
+
+The Shoalstrike name, logo and app icon are reserved. See [TRADEMARKS.md](TRADEMARKS.md). Third-party art, sounds and the typeface keep their own licenses, listed in [CREDITS.md](CREDITS.md). The full terms are in [LICENSE](LICENSE).
 
 ## Privacy
 
