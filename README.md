@@ -7,12 +7,16 @@
 
 <p align="center">
   <b>Naval battle among the shoals.</b><br>
-  A modern take on Battleship, made for the Mac.
+  A modern take on Battleship for Mac, iPad and iPhone.
 </p>
 
 <p align="center">
-  <a href="https://github.com/yavuzmeteafsar/shoalstrike/releases/latest"><b>⬇ Download for macOS</b></a>
-  &nbsp;·&nbsp; macOS 14 or later &nbsp;·&nbsp; Free · Source available
+  <a href="https://apps.apple.com/app/id6846792623"><img src="docs/brand/App-Store-badge.svg" alt="Download on the App Store" height="54"></a>
+</p>
+
+<p align="center">
+  iPhone, iPad and Mac &nbsp;·&nbsp; Free, no ads &nbsp;·&nbsp; Source available<br>
+  <sub>Prefer a direct download on the Mac? <a href="https://github.com/yavuzmeteafsar/shoalstrike/releases/latest">Get the notarized DMG</a> (macOS 14 or later).</sub>
 </p>
 
 <p align="center">
