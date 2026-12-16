@@ -7,7 +7,7 @@
 
 <p align="center">
   <b>Naval battle among the shoals.</b><br>
-  A modern take on Battleship for Mac, iPad and iPhone.
+  A modern take on the classic naval battle game for Mac, iPad and iPhone.
 </p>
 
 <p align="center">
