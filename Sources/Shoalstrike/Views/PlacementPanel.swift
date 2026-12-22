@@ -18,7 +18,7 @@ struct PlacementPanel: View {
         let k = scale
         VStack(spacing: slimHeaderHeight == nil ? 14 : 8) {
             if let slimHeaderHeight {
-                Text(t.deployTitle)
+                Text(game.deployTitle(t))
                     .font(.display(14))
                     .foregroundStyle(p.ink)
                     .lineLimit(1)
@@ -29,7 +29,7 @@ struct PlacementPanel: View {
                 Color.clear.frame(height: FleetHeader.height(scale))
                     .overlay(alignment: .leading) {
                         VStack(alignment: .leading, spacing: 3 * k) {
-                            Text(t.deployTitle)
+                            Text(game.deployTitle(t))
                                 .font(.display((compact ? 20 : 24) * min(k, 1.3)))
                                 .foregroundStyle(p.ink)
                             Text(t.deploySubtitle)

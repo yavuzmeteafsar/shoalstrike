@@ -196,18 +196,30 @@ final class SoundPlayer {
     }
 
     private init() {
-        #if os(iOS)
-        try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default)
-        try? AVAudioSession.sharedInstance().setActive(true)
-        #endif
+        Task.detached(priority: .userInitiated) { [weak self] in
+            #if os(iOS)
+            let session = AVAudioSession.sharedInstance()
+            try? session.setCategory(.ambient, mode: .default)
+            try? session.setActive(true)
+            #endif
+            let built = Self.buildPools()
+            await MainActor.run {
+                self?.pools = built
+            }
+        }
+    }
+
+    private static func buildPools() -> [Sound: [AVAudioPlayer]] {
+        var result: [Sound: [AVAudioPlayer]] = [:]
         for sound in Sound.allCases {
             let count = [.fire, .hit, .miss, .uiHover].contains(sound) ? 3 : 1
-            pools[sound] = (0..<count).compactMap { _ in
+            result[sound] = (0..<count).compactMap { _ in
                 let player = try? AVAudioPlayer(contentsOf: Assets.soundURL(sound.rawValue))
                 player?.prepareToPlay()
                 return player
             }
         }
+        return result
     }
 
     private var ambience: AVAudioPlayer?

@@ -18,7 +18,13 @@ final class GameController {
         case playerTurn
         case botTurn
         case resolving
+        case handoff
         case finished
+    }
+
+    struct Handoff: Equatable {
+        let player: Int
+        let placing: Bool
     }
 
     enum ToastKind: Equatable {
@@ -39,6 +45,7 @@ final class GameController {
         let accuracy: Int
         let shipsLost: Int
         let newRecord: Bool
+        var winner: Int? = nil
     }
 
     private struct DragState {
@@ -57,11 +64,18 @@ final class GameController {
     private(set) var enemySunk: Set<ShipKind> = []
     private(set) var toast: Toast?
     private(set) var result: MatchResult?
+    private(set) var defeated = false
+    var reviewingBoard = false
     private(set) var draggingKind: ShipKind?
     private(set) var playerShake = 0
     private(set) var enemyShake = 0
     private(set) var shotsFired = 0
     private(set) var hits = 0
+    private(set) var isDuo = false
+    private(set) var current = 0
+    private(set) var handoff: Handoff?
+    private(set) var handoffReady = false
+    private(set) var reviewPending = false
 
     @ObservationIgnored let settings: AppSettings
     @ObservationIgnored let playerScene = BoardScene(role: .player)
@@ -74,6 +88,9 @@ final class GameController {
     @ObservationIgnored private var bot = Bot(difficulty: .normal)
     @ObservationIgnored private var matchID = 0
     @ObservationIgnored private var drag: DragState?
+    @ObservationIgnored private var firstFleet: [Ship] = []
+    @ObservationIgnored private var tallies: [Int: (shots: Int, hits: Int)] = [:]
+    @ObservationIgnored private var matchDifficulty: Difficulty = .normal
 
     init(settings: AppSettings) {
         self.settings = settings
@@ -85,6 +102,30 @@ final class GameController {
     var isPlacement: Bool { phase == .placement }
     var isPlayerTurn: Bool { phase == .playerTurn || (phase == .resolving && turnOwnerIsPlayer) }
     var isBotTurn: Bool { phase == .botTurn || (phase == .resolving && !turnOwnerIsPlayer) }
+
+    func ownName(_ t: Strings) -> String {
+        isDuo ? t.player(current) : t.you
+    }
+
+    func foeName(_ t: Strings) -> String {
+        isDuo ? t.player(1 - current) : t.enemy
+    }
+
+    func placeStatus(_ t: Strings) -> String {
+        isDuo ? t.statusPlacing(t.player(current)) : t.statusPlace
+    }
+
+    func turnStatus(_ t: Strings) -> String {
+        isDuo ? t.statusTurnOf(t.player(current)) : t.statusYourTurn
+    }
+
+    func deployTitle(_ t: Strings) -> String {
+        isDuo ? t.deployTitleFor(t.player(current)) : t.deployTitle
+    }
+
+    func consumeReviewRequest() {
+        reviewPending = false
+    }
 
     func applyScheme(_ scheme: ColorScheme) {
         let p = Palette.resolve(scheme)
@@ -115,6 +156,15 @@ final class GameController {
         draggingKind = nil
         toast = nil
         result = nil
+        defeated = false
+        reviewingBoard = false
+        reviewPending = false
+        isDuo = settings.mode == .duo
+        current = 0
+        handoff = nil
+        handoffReady = false
+        firstFleet = []
+        tallies = [:]
         playerSunk = []
         enemySunk = []
         shotsFired = 0
@@ -145,10 +195,116 @@ final class GameController {
 
     func ready() {
         guard phase == .placement else { return }
-        playerBoard = Board(map: map, ships: playerShips)
-        bot = Bot(difficulty: settings.difficulty)
         SoundPlayer.shared.play(.ready)
+        if isDuo {
+            readyDuo()
+            return
+        }
+        playerBoard = Board(map: map, ships: playerShips)
+        matchDifficulty = settings.difficulty
+        bot = Bot(difficulty: matchDifficulty)
         startPlayerTurn()
+    }
+
+    private func readyDuo() {
+        if current == 0 {
+            firstFleet = playerShips
+            beginHandoff(to: 1, placing: true) { [weak self] in
+                guard let self else { return }
+                self.current = 1
+                self.playerShips = FleetPlacer.random(on: self.map, using: &self.rng) ?? []
+                self.playerScene.load(map: self.map)
+                self.enemyScene.load(map: self.map)
+                for ship in self.playerShips {
+                    self.playerScene.board?.show(ship, state: 0)
+                }
+            }
+        } else {
+            let secondFleet = playerShips
+            beginHandoff(to: 0, placing: false) { [weak self] in
+                guard let self else { return }
+                self.current = 0
+                self.playerShips = self.firstFleet
+                self.playerBoard = Board(map: self.map, ships: self.firstFleet)
+                self.enemyBoard = Board(map: self.map, ships: secondFleet)
+                self.rebuildScenes()
+            }
+        }
+    }
+
+    private func beginHandoff(to player: Int, placing: Bool, change: @escaping () -> Void) {
+        phase = .handoff
+        enemyScene.board?.setHover(nil)
+        refreshActiveBoards()
+        handoffReady = false
+        withAnimation(.easeInOut(duration: 0.3)) {
+            handoff = Handoff(player: player, placing: placing)
+        }
+        after(0.4) { [weak self] in
+            change()
+            self?.handoffReady = true
+        }
+    }
+
+    func dismissHandoff() {
+        guard handoffReady, let h = handoff else { return }
+        SoundPlayer.shared.play(.uiClick)
+        withAnimation(.easeInOut(duration: 0.3)) {
+            handoff = nil
+        }
+        handoffReady = false
+        if h.placing {
+            phase = .placement
+            refreshActiveBoards()
+        } else {
+            startPlayerTurn()
+        }
+    }
+
+    private func passTurn() {
+        let next = 1 - current
+        beginHandoff(to: next, placing: false) { [weak self] in
+            guard let self else { return }
+            self.tallies[self.current] = (self.shotsFired, self.hits)
+            let ownBoard = self.playerBoard
+            self.playerBoard = self.enemyBoard
+            self.enemyBoard = ownBoard
+            let ownSunk = self.playerSunk
+            self.playerSunk = self.enemySunk
+            self.enemySunk = ownSunk
+            self.current = next
+            let tally = self.tallies[next] ?? (0, 0)
+            self.shotsFired = tally.shots
+            self.hits = tally.hits
+            self.playerShips = self.playerBoard.ships
+            self.rebuildScenes()
+        }
+    }
+
+    private func rebuildScenes() {
+        playerScene.load(map: map)
+        enemyScene.load(map: map)
+        if let own = playerScene.board {
+            for (c, mark) in playerBoard.marks {
+                own.addMark(mark, at: c, animated: false)
+            }
+            for ship in playerBoard.ships {
+                if playerBoard.isSunk(ship) {
+                    own.sink(ship, revealShip: true)
+                } else {
+                    own.show(ship, state: damageState(of: ship, on: playerBoard))
+                }
+            }
+        }
+        if let foe = enemyScene.board {
+            for (c, mark) in enemyBoard.marks {
+                foe.addMark(mark, at: c, animated: false)
+            }
+            for ship in enemyBoard.ships where enemyBoard.isSunk(ship) {
+                foe.sink(ship, revealShip: true)
+            }
+        }
+        refreshActiveBoards()
     }
 
     private func refreshActiveBoards() {
@@ -159,6 +315,9 @@ final class GameController {
         case .playerTurn, .botTurn, .resolving:
             playerScene.setActive(!turnOwnerIsPlayer, highlight: !turnOwnerIsPlayer)
             enemyScene.setActive(turnOwnerIsPlayer, highlight: turnOwnerIsPlayer)
+        case .handoff:
+            playerScene.setActive(false, highlight: false)
+            enemyScene.setActive(false, highlight: false)
         case .finished:
             playerScene.setActive(true, highlight: false)
             enemyScene.setActive(true, highlight: false)
@@ -256,10 +415,14 @@ final class GameController {
             SoundPlayer.shared.play(.miss)
             board.addMark(.miss, at: c, animated: true)
             showToast(.miss, onEnemyBoard: true)
-            after(0.6) { [weak self] in self?.startBotTurn() }
+            after(isDuo ? 1.0 : 0.6) { [weak self] in
+                guard let self else { return }
+                self.isDuo ? self.passTurn() : self.startBotTurn()
+            }
         case .hit:
             hits += 1
             SoundPlayer.shared.play(.hit)
+            Haptics.play(.hit)
             board.addMark(.hit, at: c, animated: true)
             enemyShake += 1
             showToast(.hit, onEnemyBoard: true)
@@ -267,6 +430,7 @@ final class GameController {
         case let .sunk(kind, revealed):
             hits += 1
             SoundPlayer.shared.play(.hit)
+            Haptics.play(.sunk)
             board.addMark(.hit, at: c, animated: true)
             for r in revealed {
                 board.addMark(.revealed, at: r, animated: true)
@@ -315,6 +479,7 @@ final class GameController {
             after(0.6) { [weak self] in self?.startPlayerTurn() }
         case let .hit(kind):
             SoundPlayer.shared.play(.hit)
+            Haptics.play(.damaged)
             board.addMark(.hit, at: c, animated: true)
             if let ship = playerBoard.ships.first(where: { $0.kind == kind }) {
                 board.show(ship, state: damageState(of: ship, on: playerBoard))
@@ -324,6 +489,7 @@ final class GameController {
             after(0.6) { [weak self] in self?.startBotTurn() }
         case let .sunk(kind, revealed):
             SoundPlayer.shared.play(.hit)
+            Haptics.play(.sunk)
             board.addMark(.hit, at: c, animated: true)
             for r in revealed {
                 board.addMark(.revealed, at: r, animated: true)
@@ -342,27 +508,56 @@ final class GameController {
         }
     }
 
-    private func finish(won: Bool) {
+    private func finish(won: Bool, record: Bool = true) {
         phase = .finished
+        defeated = !won
         enemyScene.board?.setHover(nil)
         refreshActiveBoards()
         let accuracy = shotsFired > 0 ? Int((Double(hits) / Double(shotsFired) * 100).rounded()) : 0
-        let record = settings.recordResult(won: won, accuracy: accuracy)
+        let counts = record && !isDuo
+        let newRecord = counts ? settings.recordResult(won: won, accuracy: accuracy, difficulty: matchDifficulty) : false
         if won {
             SoundPlayer.shared.play(.victory, volume: 0.9)
+            Haptics.play(.victory)
+            if counts && settings.claimReviewRequest() {
+                reviewPending = true
+            }
         } else {
             SoundPlayer.shared.play(.defeat, volume: 0.9)
+            Haptics.play(.defeat)
             for ship in enemyBoard.ships where !enemyBoard.isSunk(ship) {
                 enemyScene.board?.show(ship, state: damageState(of: ship, on: enemyBoard), alpha: 0.8)
             }
         }
-        let summary = MatchResult(won: won, shots: shotsFired, accuracy: accuracy, shipsLost: playerSunk.count, newRecord: record)
-        after(1.1) { [weak self] in
+        let summary = MatchResult(won: won, shots: shotsFired, accuracy: accuracy, shipsLost: playerSunk.count, newRecord: newRecord, winner: isDuo ? current : nil)
+        after(won ? 1.1 : 1.8) { [weak self] in
             withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
                 self?.result = summary
             }
         }
     }
+
+    #if DEBUG
+    func debugEnd(won: Bool) {
+        play()
+        isDuo = false
+        ready()
+        shotsFired = 34
+        hits = 15
+        if won {
+            for ship in enemyBoard.ships {
+                enemyScene.board?.sink(ship, revealShip: true)
+            }
+            enemySunk = Set(enemyBoard.ships.map(\.kind))
+        } else {
+            for ship in playerShips {
+                playerScene.board?.sink(ship, revealShip: true)
+            }
+            playerSunk = Set(playerShips.map(\.kind))
+        }
+        finish(won: won, record: false)
+    }
+    #endif
 
     private func beginDrag(at c: Coord, point: CGPoint) {
         guard let ship = playerShips.first(where: { $0.cells.contains(c) }),

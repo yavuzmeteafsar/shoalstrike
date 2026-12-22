@@ -85,6 +85,8 @@ struct Strings {
     var newRecord: String { s("Yeni rekor", "New record") }
     var playAgain: String { s("Tekrar oyna", "Play again") }
     var menu: String { s("Menü", "Menu") }
+    var viewBoard: String { s("Tahtaya bak", "View board") }
+    var backToResult: String { s("Sonuca dön", "Back to results") }
 
     var settings: String { s("Ayarlar", "Settings") }
     var language: String { s("Dil", "Language") }
@@ -112,7 +114,7 @@ struct Strings {
     var statistics: String { s("İstatistikler", "Statistics") }
     var resetStats: String { s("İstatistikleri sıfırla", "Reset statistics") }
     var resetConfirmTitle: String { s("İstatistikler sıfırlansın mı?", "Reset statistics?") }
-    var resetConfirmMessage: String { s("Galibiyet, mağlubiyet ve rekor silinir. Bu işlem geri alınamaz.", "Wins, losses and your record will be erased. This can't be undone.") }
+    var resetConfirmMessage: String { s("Tüm zorluklardaki galibiyet, mağlubiyet ve rekorlar silinir. Bu işlem geri alınamaz.", "Wins, losses and records for every difficulty will be erased. This can't be undone.") }
     var reset: String { s("Sıfırla", "Reset") }
     var cancel: String { s("Vazgeç", "Cancel") }
     var done: String { s("Bitti", "Done") }
@@ -125,4 +127,60 @@ struct Strings {
     var newGame: String { s("Yeni Oyun", "New Game") }
     var game: String { s("Oyun", "Game") }
     var backToMenu: String { s("Menüye dön", "Back to menu") }
+
+    var mode: String { s("Mod", "Mode") }
+    func modeName(_ m: GameMode) -> String {
+        switch m {
+        case .solo: return s("Bilgisayara karşı", "vs Computer")
+        case .duo: return s("İki kişi", "Two players")
+        }
+    }
+    func player(_ index: Int) -> String {
+        s("Oyuncu \(index + 1)", "Player \(index + 1)")
+    }
+    func statusPlacing(_ name: String) -> String {
+        s("\(name) diziyor", "\(name) deploying")
+    }
+    func statusTurnOf(_ name: String) -> String {
+        s("Sıra: \(name)", "\(name)'s turn")
+    }
+    var statusHandoff: String { s("Sıra değişiyor", "Switching turns") }
+    func deployTitleFor(_ name: String) -> String {
+        s("\(upper(name)) · FİLONU DİZ", "\(upper(name)) · DEPLOY")
+    }
+    func passDevice(to index: Int) -> String {
+        s("Cihazı Oyuncu \(index + 1)'\(index == 0 ? "e" : "ye") ver.", "Pass the device to Player \(index + 1).")
+    }
+    var handoffPlacing: String { s("Filonu dizme sırası", "Time to deploy your fleet") }
+    var handoffFiring: String { s("Ateş sırası", "Your turn to fire") }
+    var handoffNoPeeking: String { s("Rakibin ekrana bakmasın. Hazır olunca başla.", "No peeking. Start when you're ready.") }
+    var handoffStart: String { s("Hazırım", "I'm ready") }
+    func winnerTitle(_ index: Int) -> String {
+        s("OYUNCU \(index + 1) KAZANDI", "PLAYER \(index + 1) WINS")
+    }
+    var duoSubtitle: String { s("Rövanşa var mısınız?", "Up for a rematch?") }
+    var haptics: String { s("Titreşim", "Haptics") }
+    var howToPlay: String { s("Nasıl oynanır", "How to play") }
+    var howToPlayNote: String { s("İpuçları bir sonraki maçın başında tekrar gösterilir.", "The tips will show again at the start of your next match.") }
+    func statisticsFor(_ d: Difficulty) -> String {
+        s("İstatistikler · \(difficultyName(d))", "Statistics · \(difficultyName(d))")
+    }
+    var tipCounterPrefix: String { s("İpucu", "Tip") }
+    var tipDragTitle: String { s("Gemileri taşı", "Move your ships") }
+    var tipDragBody: String { s("Bir gemiyi sürükleyerek tahtada istediğin yere götür.", "Drag a ship to put it anywhere on the board.") }
+    var tipRotateTitle: String { s("Döndür", "Rotate") }
+    var tipRotateBody: String {
+        Platform.isTouch
+            ? s("Bir gemiye dokunarak yatay ya da dikey çevir.", "Tap a ship to turn it horizontal or vertical.")
+            : s("Bir gemiye tıklayarak yatay ya da dikey çevir.", "Click a ship to turn it horizontal or vertical.")
+    }
+    var tipShotTitle: String { s("İsabet = bir atış daha", "A hit = another shot") }
+    var tipShotBody: String { s("İsabet ettirirsen tekrar atarsın. Iska sırayı rakibe geçirir.", "Hit a ship and you fire again. A miss passes the turn.") }
+    var next: String { s("İleri", "Next") }
+    var gotIt: String { s("Anladım", "Got it") }
+    var skip: String { s("Geç", "Skip") }
+
+    private func upper(_ text: String) -> String {
+        text.uppercased(with: Locale(identifier: lang == .tr ? "tr" : "en"))
+    }
 }

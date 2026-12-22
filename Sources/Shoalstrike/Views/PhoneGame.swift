@@ -29,7 +29,7 @@ struct SingleBoardGame: View {
             ZStack {
                 if showingEnemy {
                     BoardColumn(
-                        title: t.enemy,
+                        title: game.foeName(t),
                         sunk: game.enemySunk,
                         isEnemy: true,
                         active: game.isPlayerTurn,
@@ -41,7 +41,7 @@ struct SingleBoardGame: View {
                     .transition(.offset(x: 36).combined(with: .opacity).combined(with: .scale(scale: 0.97)))
                 } else {
                     BoardColumn(
-                        title: t.you,
+                        title: game.ownName(t),
                         sunk: game.playerSunk,
                         isEnemy: false,
                         active: game.isPlacement || game.isBotTurn,
@@ -91,6 +91,10 @@ struct SingleBoardGame: View {
             guard theirs else { return }
             focus = .player
         }
+        .onChange(of: game.defeated) { _, lost in
+            guard lost else { return }
+            focus = .enemy
+        }
     }
 }
 
@@ -107,8 +111,8 @@ struct BoardSwitcher: View {
         let t = settings.t
         let total = ShipKind.allCases.count
         HStack(spacing: 4) {
-            segment(.player, title: t.you, remaining: total - game.playerSunk.count, alert: game.isBotTurn, p: p)
-            segment(.enemy, title: t.enemy, remaining: total - game.enemySunk.count, alert: game.isPlayerTurn, p: p)
+            segment(.player, title: game.ownName(t), remaining: total - game.playerSunk.count, alert: game.isBotTurn, p: p)
+            segment(.enemy, title: game.foeName(t), remaining: total - game.enemySunk.count, alert: game.isPlayerTurn, p: p)
         }
         .padding(4)
         .frame(width: width, height: 50)
@@ -222,7 +226,7 @@ struct PhoneLandscapeGame: View {
                 .frame(width: rail)
             HStack(alignment: .top, spacing: gap) {
                 BoardColumn(
-                    title: t.you,
+                    title: game.ownName(t),
                     sunk: game.playerSunk,
                     isEnemy: false,
                     active: game.isPlacement || game.isBotTurn,
@@ -238,7 +242,7 @@ struct PhoneLandscapeGame: View {
                             .transition(.move(edge: .trailing).combined(with: .opacity))
                     } else {
                         BoardColumn(
-                            title: t.enemy,
+                            title: game.foeName(t),
                             sunk: game.enemySunk,
                             isEnemy: true,
                             active: game.isPlayerTurn,
@@ -279,6 +283,7 @@ struct LandscapeRail: View {
         let (symbol, color): (String, Color) = {
             if game.isPlacement { return ("square.grid.3x3.fill", p.accent) }
             if game.result != nil || game.phase == .finished { return ("flag.checkered", p.gold) }
+            if game.phase == .handoff { return ("arrow.left.arrow.right", p.accent) }
             if game.isPlayerTurn { return ("scope", p.accent) }
             return ("eye.fill", p.coral)
         }()
@@ -298,11 +303,20 @@ struct LandscapeRail: View {
                 .font(.system(size: 18, weight: .bold))
                 .foregroundStyle(color)
                 .contentTransition(.symbolEffect(.replace))
-                .symbolEffect(.pulse, isActive: game.isBotTurn)
+                .symbolEffect(.pulse, isActive: game.isBotTurn || reviewing)
                 .frame(width: 46, height: 46)
-                .glassPanel(cornerRadius: 23, tint: color.opacity(0.14))
+                .glassPanel(cornerRadius: 23, tint: color.opacity(reviewing ? 0.3 : 0.14))
+                .contentShape(Circle())
+                .onTapGesture {
+                    guard reviewing else { return }
+                    SoundPlayer.shared.play(.uiClick)
+                    withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                        game.reviewingBoard = false
+                    }
+                }
                 .animation(.spring(response: 0.4, dampingFraction: 0.85), value: symbol)
                 .accessibilityLabel(statusText)
+                .accessibilityAddTraits(reviewing ? .isButton : [])
 
             Spacer(minLength: 8)
 
@@ -311,11 +325,17 @@ struct LandscapeRail: View {
         }
     }
 
+    private var reviewing: Bool {
+        game.result != nil && game.reviewingBoard
+    }
+
     private var statusText: String {
         let t = settings.t
-        if game.isPlacement { return t.statusPlace }
+        if game.isPlacement { return game.placeStatus(t) }
+        if reviewing { return t.backToResult }
         if game.result != nil || game.phase == .finished { return t.statusFinished }
-        if game.isPlayerTurn { return t.statusYourTurn }
+        if game.phase == .handoff { return t.statusHandoff }
+        if game.isPlayerTurn { return game.turnStatus(t) }
         return t.statusEnemyTurn
     }
 }

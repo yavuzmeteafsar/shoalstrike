@@ -26,8 +26,20 @@ struct GameView: View {
             }
         }
         .overlay {
-            if let result = game.result {
+            if let result = game.result, !game.reviewingBoard {
                 ResultOverlay(result: result)
+                    .transition(.opacity)
+            }
+        }
+        .overlay {
+            if game.isPlacement && !settings.tutorialSeen && game.handoff == nil {
+                TutorialOverlay()
+                    .transition(.opacity)
+            }
+        }
+        .overlay {
+            if let handoff = game.handoff {
+                HandoffCover(handoff: handoff)
                     .transition(.opacity)
             }
         }
@@ -60,7 +72,7 @@ struct GameView: View {
             Spacer(minLength: 8)
             layout {
                 BoardColumn(
-                    title: t.you,
+                    title: game.ownName(t),
                     sunk: game.playerSunk,
                     isEnemy: false,
                     active: game.isPlacement || game.isBotTurn,
@@ -75,7 +87,7 @@ struct GameView: View {
                             .transition(.move(edge: panelEdge).combined(with: .opacity))
                     } else {
                         BoardColumn(
-                            title: t.enemy,
+                            title: game.foeName(t),
                             sunk: game.enemySunk,
                             isEnemy: true,
                             active: game.isPlayerTurn,
@@ -172,16 +184,18 @@ struct TurnPill: View {
         let p = Palette.resolve(scheme)
         let t = settings.t
         let (text, symbol, color): (String, String, Color) = {
-            if game.isPlacement { return (t.statusPlace, "square.grid.3x3.fill", p.accent) }
+            if game.isPlacement { return (game.placeStatus(t), "square.grid.3x3.fill", p.accent) }
+            if reviewing { return (t.backToResult, "flag.checkered", p.gold) }
             if game.result != nil || game.phase == .finished { return (t.statusFinished, "flag.checkered", p.gold) }
-            if game.isPlayerTurn { return (t.statusYourTurn, "scope", p.accent) }
+            if game.phase == .handoff { return (t.statusHandoff, "arrow.left.arrow.right", p.accent) }
+            if game.isPlayerTurn { return (game.turnStatus(t), "scope", p.accent) }
             return (t.statusEnemyTurn, "eye.fill", p.coral)
         }()
         HStack(spacing: 10) {
             Image(systemName: symbol)
                 .font(.system(size: compact ? 14 : 16, weight: .bold))
                 .contentTransition(.symbolEffect(.replace))
-                .symbolEffect(.pulse, isActive: game.isBotTurn)
+                .symbolEffect(.pulse, isActive: game.isBotTurn || reviewing)
             ZStack {
                 Text(text)
                     .font(.display(compact ? 16 : 20))
@@ -197,8 +211,21 @@ struct TurnPill: View {
         .foregroundStyle(color)
         .padding(.horizontal, compact ? 14 : 22)
         .frame(height: compact ? 40 : 46)
-        .glassPanel(cornerRadius: compact ? 20 : 23, tint: color.opacity(0.12))
+        .glassPanel(cornerRadius: compact ? 20 : 23, tint: color.opacity(reviewing ? 0.24 : 0.12))
+        .contentShape(Capsule())
+        .onTapGesture {
+            guard reviewing else { return }
+            SoundPlayer.shared.play(.uiClick)
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                game.reviewingBoard = false
+            }
+        }
+        .accessibilityAddTraits(reviewing ? .isButton : [])
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: text)
+    }
+
+    private var reviewing: Bool {
+        game.result != nil && game.reviewingBoard
     }
 }
 

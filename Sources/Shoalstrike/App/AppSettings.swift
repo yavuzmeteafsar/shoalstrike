@@ -35,6 +35,19 @@ enum AppAppearance: String, CaseIterable, Identifiable {
     #endif
 }
 
+enum GameMode: String, CaseIterable, Identifiable {
+    case solo
+    case duo
+
+    var id: String { rawValue }
+}
+
+struct DifficultyStats: Equatable {
+    var wins = 0
+    var losses = 0
+    var bestAccuracy = 0
+}
+
 enum AppLanguage: String, CaseIterable, Identifiable {
     case system
     case tr
@@ -101,11 +114,26 @@ final class AppSettings {
         didSet { defaults.set(difficulty.rawValue, forKey: "difficulty") }
     }
 
+    var mode: GameMode {
+        didSet { defaults.set(mode.rawValue, forKey: "mode") }
+    }
+
+    var hapticsOn: Bool {
+        didSet { defaults.set(hapticsOn, forKey: "hapticsOn") }
+    }
+
+    var tutorialSeen: Bool {
+        didSet { defaults.set(tutorialSeen, forKey: "tutorialSeen") }
+    }
+
     var showingSettings = false
 
-    private(set) var wins: Int
-    private(set) var losses: Int
-    private(set) var bestAccuracy: Int
+    private(set) var stats: [Difficulty: DifficultyStats]
+
+    var wins: Int { stats[difficulty]?.wins ?? 0 }
+    var losses: Int { stats[difficulty]?.losses ?? 0 }
+    var bestAccuracy: Int { stats[difficulty]?.bestAccuracy ?? 0 }
+    var totalWins: Int { stats.values.reduce(0) { $0 + $1.wins } }
 
     init() {
         let d = UserDefaults.standard
@@ -117,10 +145,12 @@ final class AppSettings {
         interfaceVolume = d.object(forKey: "volume.interface") as? Double ?? 0.8
         musicVolume = d.object(forKey: "volume.music") as? Double ?? 1
         ambienceVolume = d.object(forKey: "volume.ambience") as? Double ?? 0.8
-        difficulty = Difficulty(rawValue: d.string(forKey: "difficulty") ?? "") ?? .normal
-        wins = d.integer(forKey: "wins")
-        losses = d.integer(forKey: "losses")
-        bestAccuracy = d.integer(forKey: "bestAccuracy")
+        let savedDifficulty = Difficulty(rawValue: d.string(forKey: "difficulty") ?? "") ?? .normal
+        difficulty = savedDifficulty
+        mode = GameMode(rawValue: d.string(forKey: "mode") ?? "") ?? .solo
+        hapticsOn = d.object(forKey: "hapticsOn") as? Bool ?? true
+        tutorialSeen = d.bool(forKey: "tutorialSeen")
+        stats = Self.loadStats(from: d, migrateTo: savedDifficulty)
         SoundPlayer.shared.isEnabled = soundOn
         SoundPlayer.shared.setVolume(combatVolume, for: .combat)
         SoundPlayer.shared.setVolume(interfaceVolume, for: .interface)
@@ -158,29 +188,72 @@ final class AppSettings {
 
     var t: Strings { Strings(lang: lang) }
 
-    func recordResult(won: Bool, accuracy: Int) -> Bool {
+    private static func key(_ name: String, _ d: Difficulty) -> String {
+        "stats.\(d.rawValue).\(name)"
+    }
+
+    private static func loadStats(from d: UserDefaults, migrateTo current: Difficulty) -> [Difficulty: DifficultyStats] {
+        if !d.bool(forKey: "stats.migrated") {
+            let legacy = DifficultyStats(
+                wins: d.integer(forKey: "wins"),
+                losses: d.integer(forKey: "losses"),
+                bestAccuracy: d.integer(forKey: "bestAccuracy")
+            )
+            if legacy != DifficultyStats() {
+                d.set(legacy.wins, forKey: key("wins", current))
+                d.set(legacy.losses, forKey: key("losses", current))
+                d.set(legacy.bestAccuracy, forKey: key("bestAccuracy", current))
+            }
+            for name in ["wins", "losses", "bestAccuracy"] {
+                d.removeObject(forKey: name)
+            }
+            d.set(true, forKey: "stats.migrated")
+        }
+        var result: [Difficulty: DifficultyStats] = [:]
+        for diff in Difficulty.allCases {
+            result[diff] = DifficultyStats(
+                wins: d.integer(forKey: key("wins", diff)),
+                losses: d.integer(forKey: key("losses", diff)),
+                bestAccuracy: d.integer(forKey: key("bestAccuracy", diff))
+            )
+        }
+        return result
+    }
+
+    private func store(_ entry: DifficultyStats, for d: Difficulty) {
+        stats[d] = entry
+        defaults.set(entry.wins, forKey: Self.key("wins", d))
+        defaults.set(entry.losses, forKey: Self.key("losses", d))
+        defaults.set(entry.bestAccuracy, forKey: Self.key("bestAccuracy", d))
+    }
+
+    func recordResult(won: Bool, accuracy: Int, difficulty d: Difficulty) -> Bool {
+        var entry = stats[d] ?? DifficultyStats()
         var record = false
         if won {
-            wins += 1
-            if accuracy > bestAccuracy {
-                record = bestAccuracy > 0 || wins == 1
-                bestAccuracy = accuracy
+            entry.wins += 1
+            if accuracy > entry.bestAccuracy {
+                record = entry.bestAccuracy > 0 || entry.wins == 1
+                entry.bestAccuracy = accuracy
             }
         } else {
-            losses += 1
+            entry.losses += 1
         }
-        defaults.set(wins, forKey: "wins")
-        defaults.set(losses, forKey: "losses")
-        defaults.set(bestAccuracy, forKey: "bestAccuracy")
+        store(entry, for: d)
         return record
     }
 
     func resetStats() {
-        wins = 0
-        losses = 0
-        bestAccuracy = 0
-        defaults.set(0, forKey: "wins")
-        defaults.set(0, forKey: "losses")
-        defaults.set(0, forKey: "bestAccuracy")
+        for d in Difficulty.allCases {
+            store(DifficultyStats(), for: d)
+        }
+    }
+
+    func claimReviewRequest() -> Bool {
+        guard totalWins >= 3 else { return false }
+        let version = AppInfo.version
+        guard defaults.string(forKey: "reviewRequestedVersion") != version else { return false }
+        defaults.set(version, forKey: "reviewRequestedVersion")
+        return true
     }
 }

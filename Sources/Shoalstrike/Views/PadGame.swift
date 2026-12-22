@@ -73,7 +73,7 @@ struct PadFocusGame: View {
             Spacer(minLength: 8)
             VStack(spacing: PadLayout.gap) {
                 BoardColumn(
-                    title: t.you,
+                    title: game.ownName(t),
                     sunk: game.playerSunk,
                     isEnemy: false,
                     active: game.isPlacement || game.isBotTurn,
@@ -87,7 +87,7 @@ struct PadFocusGame: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else {
                     BoardColumn(
-                        title: t.enemy,
+                        title: game.foeName(t),
                         sunk: game.enemySunk,
                         isEnemy: true,
                         active: game.isPlayerTurn,

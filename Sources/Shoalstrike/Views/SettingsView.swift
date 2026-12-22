@@ -6,6 +6,7 @@ import FleetCore
 struct SettingsView: View {
     @Environment(AppSettings.self) private var settings
     @State private var confirmReset = false
+    @State private var tutorialQueued = false
 
     var body: some View {
         @Bindable var settings = settings
@@ -29,8 +30,23 @@ struct SettingsView: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                Button {
+                    settings.tutorialSeen = false
+                    tutorialQueued = true
+                } label: {
+                    Label(t.howToPlay, systemImage: "lightbulb")
+                }
+                .disabled(tutorialQueued)
+                if tutorialQueued {
+                    Text(t.howToPlayNote)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
             Section(t.audio) {
+                if Platform.isPhone {
+                    Toggle(t.haptics, isOn: $settings.hapticsOn)
+                }
                 Toggle(t.sound, isOn: $settings.soundOn)
                 Toggle(t.ambience, isOn: $settings.ambienceOn)
                     .disabled(!settings.soundOn)
@@ -41,7 +57,7 @@ struct SettingsView: View {
                     .disabled(!settings.ambienceOn)
             }
 
-            Section(t.statistics) {
+            Section(t.statisticsFor(settings.difficulty)) {
                 LabeledContent(t.wins, value: "\(settings.wins)")
                 LabeledContent(t.losses, value: "\(settings.losses)")
                 LabeledContent(t.bestAccuracy, value: settings.bestAccuracy > 0 ? t.percent(settings.bestAccuracy) : "–")

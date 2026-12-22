@@ -6,6 +6,38 @@ import FleetCore
 struct DifficultySelector: View {
     var scale: CGFloat = 1
     @Environment(AppSettings.self) private var settings
+
+    var body: some View {
+        @Bindable var settings = settings
+        SegmentedSelector(
+            selection: $settings.difficulty,
+            options: Difficulty.allCases.map { ($0, settings.t.difficultyName($0)) },
+            itemWidth: 112,
+            scale: scale
+        )
+    }
+}
+
+struct ModeSelector: View {
+    var scale: CGFloat = 1
+    @Environment(AppSettings.self) private var settings
+
+    var body: some View {
+        @Bindable var settings = settings
+        SegmentedSelector(
+            selection: $settings.mode,
+            options: GameMode.allCases.map { ($0, settings.t.modeName($0)) },
+            itemWidth: 170,
+            scale: scale
+        )
+    }
+}
+
+struct SegmentedSelector<Value: Hashable>: View {
+    @Binding var selection: Value
+    let options: [(Value, String)]
+    let itemWidth: CGFloat
+    var scale: CGFloat = 1
     @Environment(\.colorScheme) private var scheme
     @Namespace private var namespace
 
@@ -13,18 +45,22 @@ struct DifficultySelector: View {
         let p = Palette.resolve(scheme)
         let k = scale
         HStack(spacing: 4 * k) {
-            ForEach(Difficulty.allCases, id: \.self) { difficulty in
-                let selected = settings.difficulty == difficulty
+            ForEach(options.indices, id: \.self) { index in
+                let option = options[index]
+                let selected = selection == option.0
                 Button {
                     SoundPlayer.shared.play(.uiClick)
                     withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
-                        settings.difficulty = difficulty
+                        selection = option.0
                     }
                 } label: {
-                    Text(settings.t.difficultyName(difficulty))
+                    Text(option.1)
                         .font(.system(size: 15 * k, weight: .bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .foregroundStyle(selected ? p.onAccent : p.ink)
-                        .frame(width: 112 * k, height: 38 * k)
+                        .padding(.horizontal, 6 * k)
+                        .frame(width: itemWidth * k, height: 38 * k)
                         .background {
                             if selected {
                                 RoundedRectangle(cornerRadius: 11 * k, style: .continuous)
@@ -35,6 +71,7 @@ struct DifficultySelector: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
         .padding(4 * k)
