@@ -33,14 +33,13 @@ final class BoardSKView: SKView {
 
 struct BoardView: NSViewRepresentable {
     let scene: BoardScene
-    var paused = false
     var reducedRate = false
 
     func makeNSView(context: Context) -> BoardSKView {
         let view = BoardSKView(frame: .zero)
         view.allowsTransparency = true
         view.ignoresSiblingOrder = true
-        BoardRendering.configure(view, paused: paused, reducedRate: reducedRate)
+        BoardRendering.configure(view, reducedRate: reducedRate)
         BoardRendering.attachStats(view)
         view.presentScene(scene)
         return view
@@ -50,10 +49,11 @@ struct BoardView: NSViewRepresentable {
         if nsView.scene !== scene {
             nsView.presentScene(scene)
         }
-        BoardRendering.configure(nsView, paused: paused, reducedRate: reducedRate)
+        BoardRendering.configure(nsView, reducedRate: reducedRate)
     }
 
     static func dismantleNSView(_ nsView: BoardSKView, coordinator: ()) {
+        guard let scene = nsView.scene, scene.view === nsView else { return }
         nsView.presentScene(nil)
     }
 }
@@ -62,7 +62,6 @@ final class BoardSKView: SKView {}
 
 struct BoardView: UIViewRepresentable {
     let scene: BoardScene
-    var paused = false
     var reducedRate = false
 
     func makeUIView(context: Context) -> BoardSKView {
@@ -72,7 +71,7 @@ struct BoardView: UIViewRepresentable {
         view.isOpaque = false
         view.isMultipleTouchEnabled = false
         view.ignoresSiblingOrder = true
-        BoardRendering.configure(view, paused: paused, reducedRate: reducedRate)
+        BoardRendering.configure(view, reducedRate: reducedRate)
         BoardRendering.attachStats(view)
         view.presentScene(scene)
         return view
@@ -82,24 +81,22 @@ struct BoardView: UIViewRepresentable {
         if uiView.scene !== scene {
             uiView.presentScene(scene)
         }
-        BoardRendering.configure(uiView, paused: paused, reducedRate: reducedRate)
+        BoardRendering.configure(uiView, reducedRate: reducedRate)
     }
 
     static func dismantleUIView(_ uiView: BoardSKView, coordinator: ()) {
+        guard let scene = uiView.scene, scene.view === uiView else { return }
         uiView.presentScene(nil)
     }
 }
 #endif
 
 enum BoardRendering {
-    static func configure(_ view: SKView, paused: Bool, reducedRate: Bool) {
+    static func configure(_ view: SKView, reducedRate: Bool) {
         let slow = reducedRate || ProcessInfo.processInfo.isLowPowerModeEnabled
         let fps = slow ? 30 : 60
         if view.preferredFramesPerSecond != fps {
             view.preferredFramesPerSecond = fps
-        }
-        if view.isPaused != paused {
-            view.isPaused = paused
         }
     }
 

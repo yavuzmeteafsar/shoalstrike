@@ -11,7 +11,7 @@ enum PadLayout {
     static let topBar: CGFloat = 70
     static let bottom: CGFloat = 36
     static let gap: CGFloat = 28
-    static let barHeight: CGFloat = 104
+    static let barHeight = PhonePlacementBar.fullHeight
 
     static func splitSide(_ size: CGSize) -> CGFloat {
         let w = size.width

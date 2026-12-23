@@ -71,6 +71,7 @@ struct HandoffCover: View {
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
+        .onAppear { game.trace("handoff card visible") }
     }
 }
 

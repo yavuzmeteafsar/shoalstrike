@@ -258,7 +258,7 @@ struct BoardColumn: View {
             } else {
                 FleetHeader(title: title, sunk: sunk, isEnemy: isEnemy, active: active, scale: scale, showsIcons: side >= 300)
             }
-            BoardView(scene: scene, paused: game.handoff != nil, reducedRate: game.result != nil && !game.reviewingBoard)
+            BoardView(scene: scene, reducedRate: game.result != nil && !game.reviewingBoard)
                 .frame(width: side, height: side)
                 .clipShape(RoundedRectangle(cornerRadius: side / 48 * 1.2, style: .continuous))
                 .shadow(color: p.shadow.opacity(active ? 1 : 0.45), radius: active ? 26 : 10, y: active ? 14 : 4)

@@ -77,6 +77,8 @@ final class GameController {
     private(set) var handoffReady = false
     private(set) var reviewPending = false
 
+    @ObservationIgnored private let shotFlight = 0.42
+    @ObservationIgnored private let duoCardDelay = 1.5
     @ObservationIgnored let settings: AppSettings
     @ObservationIgnored let playerScene = BoardScene(role: .player)
     @ObservationIgnored let enemyScene = BoardScene(role: .enemy)
@@ -240,9 +242,11 @@ final class GameController {
         withAnimation(.easeInOut(duration: 0.3)) {
             handoff = Handoff(player: player, placing: placing)
         }
+        trace("handoff to \(player + 1)")
         after(0.4) { [weak self] in
             change()
             self?.handoffReady = true
+            self?.trace("handoff ready")
         }
     }
 
@@ -324,6 +328,12 @@ final class GameController {
         }
     }
 
+    func trace(_ message: @autoclosure () -> String) {
+        #if DEBUG
+        print("[turn] \(message())")
+        #endif
+    }
+
     private func after(_ seconds: Double, _ body: @escaping () -> Void) {
         let id = matchID
         Task { @MainActor [weak self] in
@@ -347,6 +357,7 @@ final class GameController {
         turnOwnerIsPlayer = true
         phase = .playerTurn
         refreshActiveBoards()
+        trace("turn of \(current + 1)")
     }
 
     private func startBotTurn() {
@@ -401,7 +412,9 @@ final class GameController {
         let outcome = enemyBoard.fire(at: c)
         shotsFired += 1
         SoundPlayer.shared.play(.fire, volume: 0.7)
-        enemyScene.animateShot(at: c) { [weak self] in
+        trace("shot \(c.row),\(c.col)")
+        enemyScene.animateShot(at: c, duration: shotFlight)
+        after(shotFlight) { [weak self] in
             self?.resolvePlayerShot(outcome, at: c)
         }
     }
@@ -415,7 +428,8 @@ final class GameController {
             SoundPlayer.shared.play(.miss)
             board.addMark(.miss, at: c, animated: true)
             showToast(.miss, onEnemyBoard: true)
-            after(isDuo ? 1.0 : 0.6) { [weak self] in
+            trace("miss")
+            after(isDuo ? duoCardDelay : 0.6) { [weak self] in
                 guard let self else { return }
                 self.isDuo ? self.passTurn() : self.startBotTurn()
             }
@@ -455,7 +469,8 @@ final class GameController {
         phase = .resolving
         let outcome = playerBoard.fire(at: target)
         SoundPlayer.shared.play(.fire, volume: 0.55)
-        playerScene.animateShot(at: target) { [weak self] in
+        playerScene.animateShot(at: target, duration: shotFlight)
+        after(shotFlight) { [weak self] in
             self?.resolveBotShot(outcome, at: target)
         }
     }

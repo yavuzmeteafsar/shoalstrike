@@ -16,7 +16,10 @@ struct SingleBoardGame: View {
         let padding: CGFloat = 16
         let topBar: CGFloat = 62
         let header: CGFloat = 78
-        let controls: CGFloat = game.isPlacement ? 132 : 64
+        let spare = size.height - topBar - header - 28 - (size.width - padding * 2)
+        let allRules = spare >= PhonePlacementBar.fullHeight + 18
+        let placementBar = allRules ? PhonePlacementBar.fullHeight : PhonePlacementBar.compactHeight
+        let controls: CGFloat = game.isPlacement ? placementBar + 18 : 64
         let side = max(160, min(size.width - padding * 2, size.height - topBar - header - controls - 28))
         let scale = min(max(side / 480, 0.6), 1.6)
         let showingEnemy = !game.isPlacement && focus == .enemy
@@ -27,31 +30,28 @@ struct SingleBoardGame: View {
                 .frame(height: topBar)
             Spacer(minLength: 8)
             ZStack {
-                if showingEnemy {
-                    BoardColumn(
-                        title: game.foeName(t),
-                        sunk: game.enemySunk,
-                        isEnemy: true,
-                        active: game.isPlayerTurn,
-                        scene: game.enemyScene,
-                        side: side,
-                        scale: scale,
-                        shake: game.enemyShake
-                    )
-                    .transition(.offset(x: 36).combined(with: .opacity).combined(with: .scale(scale: 0.97)))
-                } else {
-                    BoardColumn(
-                        title: game.ownName(t),
-                        sunk: game.playerSunk,
-                        isEnemy: false,
-                        active: game.isPlacement || game.isBotTurn,
-                        scene: game.playerScene,
-                        side: side,
-                        scale: scale,
-                        shake: game.playerShake
-                    )
-                    .transition(.offset(x: -36).combined(with: .opacity).combined(with: .scale(scale: 0.97)))
-                }
+                BoardColumn(
+                    title: game.ownName(t),
+                    sunk: game.playerSunk,
+                    isEnemy: false,
+                    active: game.isPlacement || game.isBotTurn,
+                    scene: game.playerScene,
+                    side: side,
+                    scale: scale,
+                    shake: game.playerShake
+                )
+                .modifier(BoardSwap(visible: !showingEnemy, offset: -36))
+                BoardColumn(
+                    title: game.foeName(t),
+                    sunk: game.enemySunk,
+                    isEnemy: true,
+                    active: game.isPlayerTurn,
+                    scene: game.enemyScene,
+                    side: side,
+                    scale: scale,
+                    shake: game.enemyShake
+                )
+                .modifier(BoardSwap(visible: showingEnemy, offset: 36))
             }
             .frame(width: side)
             .overlay(alignment: .center) {
@@ -67,7 +67,7 @@ struct SingleBoardGame: View {
 
             Group {
                 if game.isPlacement {
-                    PhonePlacementBar(width: controlWidth)
+                    PhonePlacementBar(width: controlWidth, showsAllRules: allRules)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else {
                     BoardSwitcher(focus: $focus, width: controlWidth)
@@ -84,7 +84,7 @@ struct SingleBoardGame: View {
             focus = game.isBotTurn ? .player : .enemy
         }
         .onChange(of: game.isPlayerTurn) { _, mine in
-            guard !game.isPlacement, game.result == nil else { return }
+            guard !game.isPlacement, game.phase != .handoff, game.result == nil else { return }
             focus = mine ? .enemy : .player
         }
         .onChange(of: game.isBotTurn) { _, theirs in
@@ -95,6 +95,21 @@ struct SingleBoardGame: View {
             guard lost else { return }
             focus = .enemy
         }
+    }
+}
+
+struct BoardSwap: ViewModifier {
+    let visible: Bool
+    let offset: CGFloat
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(visible ? 1 : 0.97)
+            .offset(x: visible ? 0 : offset)
+            .opacity(visible ? 1 : 0)
+            .zIndex(visible ? 1 : 0)
+            .allowsHitTesting(visible)
+            .accessibilityHidden(!visible)
     }
 }
 
@@ -162,25 +177,36 @@ struct BoardSwitcher: View {
 }
 
 struct PhonePlacementBar: View {
+    static let cardHeight: CGFloat = 48
+    static let cardGap: CGFloat = 8
+    static let columnGap: CGFloat = 12
+    static let sectionGap: CGFloat = 14
+    static let buttonHeight: CGFloat = 44
+    static let compactHeight = cardHeight + sectionGap + buttonHeight
+    static let fullHeight = compactHeight + cardGap + cardHeight
+
     let width: CGFloat
+    var showsAllRules = true
     @Environment(GameController.self) private var game
     @Environment(AppSettings.self) private var settings
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let p = Palette.resolve(scheme)
         let t = settings.t
-        VStack(spacing: 12) {
-            HStack(spacing: 14) {
-                Label(t.ruleDrag, systemImage: "arrow.up.and.down.and.arrow.left.and.right")
-                Label(t.ruleRotate, systemImage: "arrow.triangle.2.circlepath")
+        VStack(spacing: Self.sectionGap) {
+            VStack(spacing: Self.cardGap) {
+                HStack(spacing: Self.columnGap) {
+                    RuleCard(symbol: "arrow.up.and.down.and.arrow.left.and.right", text: t.ruleDrag)
+                    RuleCard(symbol: "arrow.triangle.2.circlepath", text: t.ruleRotate)
+                }
+                if showsAllRules {
+                    HStack(spacing: Self.columnGap) {
+                        RuleCard(symbol: "square.dashed", text: t.ruleNoTouch)
+                        RuleCard(symbol: "scope", text: t.ruleExtraShot)
+                    }
+                }
             }
-            .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(p.inkSecondary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
 
-            HStack(spacing: 12) {
+            HStack(spacing: Self.columnGap) {
                 Button {
                     game.shuffle()
                 } label: {
@@ -203,6 +229,40 @@ struct PhonePlacementBar: View {
             }
         }
         .frame(width: width)
+    }
+}
+
+private struct RuleCard: View {
+    let symbol: String
+    let text: String
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let p = Palette.resolve(scheme)
+        HStack(spacing: 9) {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(p.accent)
+                .frame(width: 30, height: 30)
+                .background(p.accentSoft, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .accessibilityHidden(true)
+            Text(text)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(p.ink)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 9)
+        .frame(maxWidth: .infinity)
+        .frame(height: PhonePlacementBar.cardHeight)
+        .background(p.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(p.border, lineWidth: 1)
+        )
+        .accessibilityElement(children: .combine)
     }
 }
 

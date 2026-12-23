@@ -146,11 +146,8 @@ final class BoardScene: SKScene {
 
 #endif
 
-    func animateShot(at c: Coord, completion: @escaping () -> Void) {
-        guard let board else {
-            completion()
-            return
-        }
+    func animateShot(at c: Coord, duration: Double) {
+        guard let board else { return }
         let target = board.point(for: c)
         let ball = SKShapeNode(circleOfRadius: 6)
         ball.fillColor = SKColor(white: 0.15, alpha: 1)
@@ -167,10 +164,9 @@ final class BoardScene: SKScene {
         shadow.zPosition = 19
         shadow.setScale(0.3)
         board.addChild(shadow)
-        let fly = SKAction.group([.move(to: target, duration: 0.42), .scale(to: 0.7, duration: 0.42)])
+        let fly = SKAction.group([.move(to: target, duration: duration), .scale(to: 0.7, duration: duration)])
         fly.timingMode = .easeIn
         ball.run(.sequence([fly, .removeFromParent()]))
-        shadow.run(.sequence([.scale(to: 1, duration: 0.42), .removeFromParent()]))
-        run(.wait(forDuration: 0.42), completion: completion)
+        shadow.run(.sequence([.scale(to: 1, duration: duration), .removeFromParent()]))
     }
 }
