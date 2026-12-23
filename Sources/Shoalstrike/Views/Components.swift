@@ -164,7 +164,7 @@ struct WaveBackground: View {
 
     var body: some View {
         let p = Palette.resolve(scheme)
-        TimelineView(.animation(paused: reduceMotion)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { context in
             let t = context.date.timeIntervalSinceReferenceDate
             Canvas { ctx, size in
                 let layers: [(CGFloat, CGFloat, Double, Double)] = [

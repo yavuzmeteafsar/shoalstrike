@@ -317,6 +317,12 @@ struct LandscapeRail: View {
                 .animation(.spring(response: 0.4, dampingFraction: 0.85), value: symbol)
                 .accessibilityLabel(statusText)
                 .accessibilityAddTraits(reviewing ? .isButton : [])
+                .accessibilityAction {
+                    guard reviewing else { return }
+                    withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                        game.reviewingBoard = false
+                    }
+                }
 
             Spacer(minLength: 8)
 

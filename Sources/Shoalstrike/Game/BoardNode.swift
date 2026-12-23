@@ -155,27 +155,29 @@ final class BoardNode: SKNode {
         let p = point(for: c)
         switch mark {
         case .miss, .revealed:
-            let shade = SKShapeNode(rectOf: CGSize(width: cell, height: cell))
-            shade.fillColor = SKColor(red: 0.05, green: 0.18, blue: 0.32, alpha: mark == .miss ? 0.45 : 0.3)
-            shade.strokeColor = .clear
+            let shadeAlpha: CGFloat = mark == .miss ? 0.45 : 0.3
+            let shade = SKSpriteNode(color: SKColor(red: 0.05, green: 0.18, blue: 0.32, alpha: 1), size: CGSize(width: cell, height: cell))
             shade.position = p
+            shade.alpha = shadeAlpha
             markLayer.addChild(shade)
             if animated {
                 shade.alpha = 0
-                shade.run(.fadeIn(withDuration: 0.3))
+                shade.run(.fadeAlpha(to: shadeAlpha, duration: 0.3))
             }
             guard mark == .miss else { return }
-            let ring = SKShapeNode(circleOfRadius: cell * 0.16)
-            ring.strokeColor = SKColor(red: 0.86, green: 0.94, blue: 1, alpha: 0.95)
-            ring.lineWidth = 3
+            let ringDiameter = cell * 0.32 + 3
+            let ring = SKSpriteNode(texture: FXTextures.missRing, size: CGSize(width: ringDiameter, height: ringDiameter))
+            ring.color = SKColor(red: 0.86, green: 0.94, blue: 1, alpha: 1)
+            ring.colorBlendFactor = 1
+            ring.alpha = 0.95
             ring.position = p
             markLayer.addChild(ring)
             if animated {
                 ring.setScale(0.2)
                 ring.run(.scale(to: 1, duration: 0.25))
-                let splash = SKShapeNode(circleOfRadius: cell * 0.2)
-                splash.strokeColor = SKColor(white: 1, alpha: 0.8)
-                splash.lineWidth = 2
+                let splashDiameter = cell * 0.4 + 2
+                let splash = SKSpriteNode(texture: FXTextures.splashRing, size: CGSize(width: splashDiameter, height: splashDiameter))
+                splash.alpha = 0.8
                 splash.position = p
                 splash.zPosition = 2
                 markLayer.addChild(splash)
@@ -221,10 +223,11 @@ final class BoardNode: SKNode {
             if let fire = fireNodes.removeValue(forKey: c) {
                 fire.run(.sequence([.group([.fadeOut(withDuration: 0.4), .scale(to: 0.3, duration: 0.4)]), .removeFromParent()]))
             }
-            let ember = SKShapeNode(circleOfRadius: cell * 0.07)
-            ember.fillColor = SKColor(red: 1, green: 0.45, blue: 0.15, alpha: 0.85)
-            ember.strokeColor = .clear
-            ember.glowWidth = 3
+            let emberSize = cell * 0.14 + 8
+            let ember = SKSpriteNode(texture: FXTextures.glow, size: CGSize(width: emberSize, height: emberSize))
+            ember.color = SKColor(red: 1, green: 0.45, blue: 0.15, alpha: 1)
+            ember.colorBlendFactor = 1
+            ember.alpha = 0.85
             ember.position = point(for: c)
             ember.zPosition = 2
             markLayer.addChild(ember)
@@ -247,9 +250,10 @@ final class BoardNode: SKNode {
         let horizontal = ship.orientation == .horizontal
         let puff = SKAction.run { [weak smoke] in
             guard let smoke else { return }
-            let c = SKShapeNode(circleOfRadius: 5)
-            c.fillColor = SKColor(white: 0.22, alpha: 0.45)
-            c.strokeColor = .clear
+            let c = SKSpriteNode(texture: FXTextures.disc, size: CGSize(width: 10, height: 10))
+            c.color = SKColor(white: 0.22, alpha: 1)
+            c.colorBlendFactor = 1
+            c.alpha = 0.45
             let offset = CGFloat.random(in: -spread...spread)
             c.position = horizontal ? CGPoint(x: offset, y: 0) : CGPoint(x: 0, y: offset)
             smoke.addChild(c)
@@ -328,5 +332,53 @@ final class BoardNode: SKNode {
         let shader = SKShader(source: source)
         shader.uniforms = [SKUniform(name: "u_scale", float: scale)]
         return shader
+    }
+}
+
+enum FXTextures {
+    static let glow = make { ctx, size in
+        let colors = [
+            CGColor(red: 1, green: 1, blue: 1, alpha: 1),
+            CGColor(red: 1, green: 1, blue: 1, alpha: 1),
+            CGColor(red: 1, green: 1, blue: 1, alpha: 0.35),
+            CGColor(red: 1, green: 1, blue: 1, alpha: 0)
+        ] as CFArray
+        guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 0.38, 0.55, 1]) else { return }
+        let center = CGPoint(x: size / 2, y: size / 2)
+        ctx.drawRadialGradient(gradient, startCenter: center, startRadius: 0, endCenter: center, endRadius: size / 2, options: [])
+    }
+
+    static let disc = make { ctx, size in
+        ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+        ctx.fillEllipse(in: CGRect(x: 1, y: 1, width: size - 2, height: size - 2))
+    }
+
+    static let missRing = ring(radius: 6.4, lineWidth: 3)
+    static let splashRing = ring(radius: 8, lineWidth: 2)
+
+    private static func ring(radius: CGFloat, lineWidth: CGFloat) -> SKTexture {
+        make { ctx, size in
+            let scale = size / (radius * 2 + lineWidth)
+            let width = lineWidth * scale
+            ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+            ctx.setLineWidth(width)
+            ctx.strokeEllipse(in: CGRect(x: width / 2, y: width / 2, width: size - width, height: size - width))
+        }
+    }
+
+    private static func make(size: Int = 96, draw: (CGContext, CGFloat) -> Void) -> SKTexture {
+        guard let ctx = CGContext(
+            data: nil,
+            width: size,
+            height: size,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return SKTexture() }
+        ctx.setShouldAntialias(true)
+        draw(ctx, CGFloat(size))
+        guard let image = ctx.makeImage() else { return SKTexture() }
+        return SKTexture(cgImage: image)
     }
 }

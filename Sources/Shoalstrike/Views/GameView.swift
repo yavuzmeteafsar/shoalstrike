@@ -221,6 +221,12 @@ struct TurnPill: View {
             }
         }
         .accessibilityAddTraits(reviewing ? .isButton : [])
+        .accessibilityAction {
+            guard reviewing else { return }
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                game.reviewingBoard = false
+            }
+        }
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: text)
     }
 
@@ -239,6 +245,7 @@ struct BoardColumn: View {
     let scale: CGFloat
     let shake: Int
     var slimHeaderHeight: CGFloat? = nil
+    @Environment(GameController.self) private var game
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -251,7 +258,7 @@ struct BoardColumn: View {
             } else {
                 FleetHeader(title: title, sunk: sunk, isEnemy: isEnemy, active: active, scale: scale, showsIcons: side >= 300)
             }
-            BoardView(scene: scene)
+            BoardView(scene: scene, paused: game.handoff != nil, reducedRate: game.result != nil && !game.reviewingBoard)
                 .frame(width: side, height: side)
                 .clipShape(RoundedRectangle(cornerRadius: side / 48 * 1.2, style: .continuous))
                 .shadow(color: p.shadow.opacity(active ? 1 : 0.45), radius: active ? 26 : 10, y: active ? 14 : 4)
